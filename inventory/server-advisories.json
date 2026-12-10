@@ -1,0 +1,50 @@
+{
+  "checked": "2026-12-10",
+  "source": "https://osv.dev/",
+  "ecosystem": "Maven",
+  "checkedArtifacts": 98,
+  "affected": [
+    {
+      "package": "ch.qos.logback:logback-core",
+      "version": "1.2.13",
+      "advisories": [
+        "GHSA-25qh-j22f-pwp8",
+        "GHSA-6v67-2wr5-gvf4",
+        "GHSA-jhq6-gfmj-v8fx",
+        "GHSA-p47f-322f-whfh",
+        "GHSA-pr98-23f8-jwxv",
+        "GHSA-qqpg-mvqg-649v"
+      ]
+    },
+    {
+      "package": "com.typesafe.akka:akka-actor_2.12",
+      "version": "2.5.11",
+      "advisories": [
+        "GHSA-mr95-9rr4-668f"
+      ]
+    },
+    {
+      "package": "com.typesafe.akka:akka-http-core_2.12",
+      "version": "10.0.11",
+      "advisories": [
+        "GHSA-qppj-fm5r-hxr3"
+      ]
+    },
+    {
+      "package": "com.typesafe.play:play-ws_2.12",
+      "version": "2.6.12",
+      "advisories": [
+        "GHSA-442g-gcg6-mhm4"
+      ]
+    },
+    {
+      "package": "com.typesafe.play:play_2.12",
+      "version": "2.6.12",
+      "advisories": [
+        "GHSA-cf8j-64h9-6q58",
+        "GHSA-p9p4-97g9-wcrh",
+        "GHSA-v4mq-p756-p4f5"
+      ]
+    }
+  ]
+}

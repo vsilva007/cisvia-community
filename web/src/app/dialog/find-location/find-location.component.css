@@ -1,0 +1,13 @@
+.location-picker { padding: 20px; max-width: 900px; }
+.map-providers, .location-search, .location-coordinates, .location-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 14px 0; }
+.location-search mat-form-field { flex: 1 1 230px; }
+#location-search-bing { flex: 1 1 230px; position: relative; }
+#location-search-bing mat-form-field { width: 100%; }
+.location-search [hidden] { display: none; }
+.location-coordinates mat-form-field { flex: 1 1 180px; }
+.location-actions, .map-providers { justify-content: center; }
+.location-map { height: 340px; width: 100%; border-radius: 12px; overflow: hidden; }
+.location-map[hidden] { display: none; }
+#location-search { position: relative; z-index: 2; }
+
+.map-quota { font-size: 13px; color: #526c61; margin: 10px 0; }

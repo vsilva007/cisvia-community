@@ -1,0 +1,82 @@
+.help-error-block {
+  display: block;
+  margin-top: 5px;
+  padding-left: 5px;
+  margin-bottom: 10px;
+  color: #E74C3C;
+  text-align: left;
+}
+
+::ng-deep .owl-dt-calendar-table .owl-dt-calendar-cell-content {
+  font-size: medium;
+}
+
+::ng-deep .owl-dt-control-period-button .owl-dt-control-button-content {
+  font-size: medium;
+}
+
+::ng-deep .owl-dt-calendar-table .owl-dt-calendar-header .owl-dt-weekdays th {
+  font-size: medium;
+}
+
+::ng-deep .owl-dt-timer-content .owl-dt-timer-input {
+  font-size: medium;
+}
+
+::ng-deep .owl-dt-container-control-button .owl-dt-control-button-content {
+  font-size: small;
+}
+
+.order-clients {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.order-clients li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.order-client-details {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.order-client-details p {
+  margin: 6px 0 0;
+}
+
+.order-client-actions {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.order-client-actions .btn {
+  margin: 0;
+}
+
+.delivery-window {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 16px;
+}
+
+.delivery-time-field {
+  min-width: 0;
+}
+
+@media (max-width: 767px) {
+  .delivery-window {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .delivery-to-label {
+    text-align: left;
+  }
+}

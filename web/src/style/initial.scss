@@ -1,0 +1,8 @@
+@use 'sass/preloader';
+@use 'bootstrap-sass/assets/stylesheets/bootstrap' with (
+  $icon-font-path: '~bootstrap-sass/assets/fonts/bootstrap/'
+);
+@use 'sass/gentelella';
+@use 'sass/overrides';
+@use 'sass/forms';
+@use '@ng-select/ng-select/themes/material.theme.css';

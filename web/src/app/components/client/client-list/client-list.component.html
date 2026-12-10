@@ -1,0 +1,102 @@
+<div class="row">
+  <div class="col-md-12 col-sm-12 col-xs-12">
+    <div class="x_panel">
+      <div class="x_title">
+        <page-header title="{{ 'CLIENTS' | translate}}" icon="fas fa-handshake"
+                     [actionButtons]="[
+                     {label: 'ADD' | translate, icon: 'fas fa-plus', route: '/clients/new', enabled: hasPermission(constants.PERMISSION_ADMIN, user.role.permissions) || hasPermission(constants.PERMISSION_CLIENTS_ADD, user.role.permissions)},
+                     {label: 'REMOVE' | translate, icon: 'fas fa-trash-alt', action: 'remove', enabled: this.selection.selected.length > 0 && (hasPermission(constants.PERMISSION_ADMIN, user.role.permissions) || hasPermission(constants.PERMISSION_CLIENTS_DELETE, user.role.permissions))},
+                     {label: 'REFRESH' | translate, icon: 'fas fa-sync', action: 'refresh', enabled: true}]"
+                     (onAction)="doMenuAction($event)">
+        </page-header>
+        <ul class="nav navbar-right panel_toolbox"></ul>
+        <div class="clearfix"></div>
+      </div>
+      <div class="x_content">
+        <div class="mat-elevation-z8">
+          <mat-form-field style="width: 100%; margin-top: 1em">
+<span matPrefix class="filter-search-icon"><i class="fas fa-search" aria-hidden="true"></i></span>
+            <input matInput [value]="filteredValue_last" (keyup)="applyFilter($event.target.value, $event.key)"
+                   placeholder="{{'SEARCH_RECORDS' | translate}}">
+            <app-filter-help matSuffix mode="basic"></app-filter-help>
+            </mat-form-field>
+          <ng-container *ngIf="!loading && dataSource.filteredData.length > 0">
+
+            <p-table styleClass="entity-admin-table" #dataTable [value]="dataSource.data" [rows]="10" [paginator]="true"
+                     responsiveLayout="scroll"
+                     [pageLinks]="5" [rowsPerPageOptions]="[5,10,20]">
+              <ng-template pTemplate="header">
+                <tr>
+                  <th width="5%">
+                    <mat-checkbox (change)="$event ? masterToggle() : null"
+                                  [checked]="selection.hasValue() && isAllSelected()"
+                                  [indeterminate]="selection.hasValue() && !isAllSelected()">
+                    </mat-checkbox>
+                  </th>
+                  <th style="width: 10%">ID</th>
+                  <th style="width: 10%">{{'CLIENT_CODE' | translate}}</th>
+                  <th>{{'NAME' | translate}}</th>
+                  <th style="width: 10%">{{'TYPE' | translate}}</th>
+                  <th style="width: 10%">{{'CIF' | translate}}</th>
+                  <th style="width: 12%; text-align: center">{{'ACTIONS' | translate}}</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-client>
+                <tr>
+                  <td>
+                    <mat-checkbox (click)="$event.stopPropagation()"
+                                  (change)="$event ? selection.toggle(client) : null"
+                                  [checked]="selection.isSelected(client)">
+                    </mat-checkbox>
+                  </td>
+
+                  <td>
+                    <span [matTooltip]="client.fid">{{client.fid}}</span>
+                  </td>
+
+                  <td>
+                    <span [matTooltip]="client.clientCode">{{client.clientCode}}</span>
+                  </td>
+
+                  <td>
+                    {{client.name}}
+                  </td>
+
+                  <td>
+                    {{client.type}}
+                  </td>
+
+                  <td>
+                    {{client.cif}}
+                  </td>
+
+                  <td class="center-text" style="white-space: nowrap">
+                    <button
+                      [disabled]="!(hasPermission(constants.PERMISSION_ADMIN, user.role.permissions) || hasPermission(constants.PERMISSION_CLIENTS_VIEW, user.role.permissions))"
+                      class="btn" style="margin-bottom: 0px;margin-right: 0px" matTooltip="{{'VIEW' | translate}}" [attr.aria-label]="'VIEW' | translate"
+                      (click)="view(client.id)"><i class="far fa-eye" aria-hidden="true"></i></button>
+                    <button
+                      [disabled]="!(hasPermission(constants.PERMISSION_ADMIN, user.role.permissions) || hasPermission(constants.PERMISSION_CLIENTS_EDIT, user.role.permissions))"
+                      class="btn" style="margin-bottom: 0px;margin-right: 0px" matTooltip="{{'EDIT' | translate}}" [attr.aria-label]="'EDIT' | translate"
+                      (click)="edit(client.id)"><i class="fas fa-edit" aria-hidden="true"></i></button>
+                    <button
+                      [disabled]="!(hasPermission(constants.PERMISSION_ADMIN, user.role.permissions) || hasPermission(constants.PERMISSION_CLIENTS_DELETE, user.role.permissions))"
+                      class="btn" style="margin-bottom: 0px;margin-right: 0px" matTooltip="{{'REMOVE' | translate}}" [attr.aria-label]="'REMOVE' | translate"
+                      (click)="beforeRemove(client.clientCode, client.fid)"><i class="fas fa-trash-alt" aria-hidden="true"></i></button>
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
+
+          </ng-container>
+          <ng-container *ngIf="!loading && dataSource.filteredData.length === 0">
+            <p>{{'NODATA' | translate}}</p>
+          </ng-container>
+          <ng-container *ngIf="loading">
+            <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

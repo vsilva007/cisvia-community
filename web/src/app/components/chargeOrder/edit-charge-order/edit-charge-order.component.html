@@ -1,0 +1,458 @@
+<div class="row">
+  <div class="col-md-12 col-sm-12 col-xs-12">
+    <div class="x_panel">
+      <div class="x_title">
+        <page-header title="{{ 'EDIT_CHARGE_ORDERS' | translate}}" icon="fas fa-edit"></page-header>
+        <ul class="nav navbar-right panel_toolbox"></ul>
+        <div class="clearfix"></div>
+      </div>
+      <div class="x_content">
+        <ng-container *ngIf="loading">
+          <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+        </ng-container>
+        <ng-container *ngIf="!loading">
+          <mat-horizontal-stepper animationDuration="0ms" [linear]="true" #stepper>
+            <mat-step [stepControl]="form" [editable]="false">
+              <ng-template matStepLabel>{{'ORDER_DETAILS' | translate}}</ng-template>
+              <div data-parsley-validate class="form-horizontal form-label-left" style="margin-top: 1em">
+                <form [formGroup]="form">
+
+                  <div class="form-group">
+                    <label class="control-label col-md-3 col-sm-3 col-xs-12" for="code">{{'CODE' | translate}} <span
+                      class="required">*</span>
+                    </label>
+                    <div class="col-md-6 col-sm-6 col-xs-12">
+                      <mat-form-field style="width: 100%;">
+                        <input matInput id="code" type="text" maxlength="40" formControlName="code"
+                               placeholder="{{'CODE' | translate}}" autocomplete="off"
+                               (keyup)="revalidateField('code')"/>
+                      </mat-form-field>
+                      <span class="help-error-block" [hidden]="!errors.code.error">{{errors.code.errorTag | translate}}</span>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="control-label col-md-3 col-sm-3 col-xs-12" for="order"
+                           style="margin-top: 1.1em">{{'ORDER' | translate}}
+                    </label>
+                    <!--                    <button class="btn btn-dark" matTooltip="{{'FIND_ORDER' | translate}}" [attr.aria-label]="'FIND_ORDER' | translate"-->
+                    <!--                            [disabled]="disableByExpiration"-->
+                    <!--                            (click)="$event.preventDefault();attachOrder()">-->
+                    <!--                      <i class="fas fa-search-plus" aria-hidden="true"></i>-->
+                    <!--                    </button>-->
+                    <!--                    <button class="btn btn-dark" matTooltip="{{'REMOVE_ORDER' | translate}}" [attr.aria-label]="'REMOVE_ORDER' | translate"-->
+                    <!--                            [disabled]="disableByExpiration"-->
+                    <!--                            (click)="$event.preventDefault();removeOrder()">-->
+                    <!--                      <i class="fas fa-trash-alt" aria-hidden="true"></i>-->
+                    <!--                    </button>-->
+                    <div class="col-md-6 col-sm-6 col-xs-12">
+                      <div class="cisvia-list" id="orders">
+                        <mat-form-field
+                          *ngIf="form.controls['order'].value != constants.DEFAULT_UUID_VALUE  && selectedOrder"
+                          style="width: 100%;" floatLabel="auto">
+                          <a (click)="showOrder(form.controls['order'].value)">
+                            <input style="cursor: pointer" matInput id="order" type="text"
+                                   maxlength="40" placeholder="{{'ORDER' | translate}}" disabled
+                                   value="{{selectedOrder.fid}}"/>
+                          </a>
+                          <span matTextSuffix (click)="showOrder(form.controls['order'].value)"
+                                style="cursor: pointer"><span class="far fa-eye"></span></span>
+                        </mat-form-field>
+                        <mat-form-field *ngIf="form.controls['order'].value === constants.DEFAULT_UUID_VALUE"
+                                        style="width: 100%;" floatLabel="auto">
+                          <input matInput id="order" type="text" maxlength="40" placeholder="" disabled
+                                 value="{{constants.DEFAULT_NO_VALUE_STRING}}"/>
+                        </mat-form-field>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="control-label col-md-3 col-sm-3 col-xs-12" for="provider">{{'PROVIDER' | translate}}
+                      <span class="required">*</span>
+                    </label>
+                    <div class="col-md-6 col-sm-6 col-xs-12">
+                      <mat-form-field style="width: 100%;">
+                        <mat-select id="provider" formControlName="provider" placeholder="{{'PROVIDER' | translate}}"
+                                    (selectionChange)="revalidateField('provider'); loadTerminalsForProvider($event)">
+                          <mat-option *ngFor="let provider of providers"
+                                      value="{{provider.id}}">{{provider.name}}</mat-option>
+                        </mat-select>
+                      </mat-form-field>
+                      <span class="help-error-block"
+                            [hidden]="!errors.provider.error">{{errors.provider.errorTag | translate}}</span>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="control-label col-md-3 col-sm-3 col-xs-12" for="terminal">{{'TERMINAL' | translate}}
+                      <span class="required">*</span>
+                    </label>
+                    <div class="col-md-6 col-sm-6 col-xs-12">
+                      <mat-form-field style="width: 100%;">
+                        <mat-select id="terminal" formControlName="terminal" placeholder="{{'TERMINAL' | translate}}"
+                                    (selectionChange)="revalidateField('terminal')">
+                          <mat-option *ngFor="let terminal of terminals"
+                                      value="{{terminal.id}}">{{terminal.name}}</mat-option>
+                        </mat-select>
+                      </mat-form-field>
+                      <span class="help-error-block"
+                            [hidden]="!errors.terminal.error">{{errors.terminal.errorTag | translate}}</span>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="control-label col-md-3 col-sm-3 col-xs-12" for="cae">{{'CAE' | translate}} <span
+                      class="required">*</span>
+                    </label>
+                    <div class="col-md-6 col-sm-6 col-xs-12">
+                      <mat-form-field style="width: 100%;">
+                        <mat-select id="cae" formControlName="cae" placeholder="{{'CAE' | translate}}"
+                                    (selectionChange)="revalidateField('cae')">
+                          <mat-option *ngFor="let cae of caes" value="{{cae.id}}">{{cae.name}}</mat-option>
+                        </mat-select>
+                      </mat-form-field>
+                      <span class="help-error-block" [hidden]="!errors.cae.error">{{errors.cae.errorTag | translate}}</span>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="control-label col-md-3 col-sm-3 col-xs-12"
+                           for="expiration">{{'EXPIRATION' | translate}} <span class="required">*</span>
+                    </label>
+                    <div class="col-md-6 col-sm-6 col-xs-12">
+                      <mat-form-field style="width: 100%;">
+                        <input matInput id="expiration" [owlDateTime]="dt" [owlDateTimeTrigger]="dt" [min]="minDate"
+                               #owlDate
+                               formControlName="expiration" placeholder="{{'DATE' | translate}}" autocomplete="off"
+                               (click)="revalidateField('expiration')"/>
+                        <span matTextSuffix><i class="fas fa-calendar-alt" aria-hidden="true"></i></span>
+                      </mat-form-field>
+                      <owl-date-time #dt [pickerMode]="'dialog'" [firstDayOfWeek]="1"></owl-date-time>
+                      <span class="help-error-block"
+                            [hidden]="!errors.expiration.error">{{errors.expiration.errorTag | translate}}</span>
+                    </div>
+                  </div>
+
+                  <server-exception [error]="serverError" *ngIf="serverError"></server-exception>
+                  <div class="ln_solid"></div>
+                  <div class="form-group">
+                    <div class="col-md-6 col-sm-6 col-xs-12 col-md-offset-3">
+                      <button type="button" class="btn btn-primary submit"
+                              (click)="submitChargeOrderForm(stepper)">{{'NEXT' | translate}} </button>
+                      <button type="button" class="btn btn-default submit"
+                              (click)="resetDate();resetChargeOrderForm()">{{'RESET' | translate}}</button>
+                      <button type="button" class="btn btn-default submit"
+                              (click)="cancel()">{{'CANCEL' | translate}}</button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </mat-step>
+            <mat-step [editable]="false">
+              <ng-template matStepLabel>{{'PRODUCTS' | translate}}</ng-template>
+              <div data-parsley-validate class="form-horizontal form-label-left" style="margin-top: 1em">
+                <form [formGroup]="productForm">
+
+                  <div class="form-group"
+                       *ngIf="chargeOrder && chargeOrder.order && chargeOrder.order.id != constants.DEFAULT_UUID_VALUE">
+                    <label class="control-label col-md-3 col-sm-3 col-xs-12"
+                           for="c_clients">{{'ORDER_PRODUCTS' | translate}}
+                    </label>
+                    <div class="col-md-6 col-sm-6 col-xs-12">
+                      <div class="cisvia-list" id="c_clients">
+                        <div class="cisvia-list-row" *ngFor="let orderClient of chargeOrder.order.clients">
+                          <a class="cisvia-list-line"><b>{{getClientNameById(orderClient.client.id)}}</b>
+                            - {{getLocationNameById(orderClient.location.id)}}</a>
+                          <p class="cisvia-list-line" *ngFor="let product of orderClient.products">
+                            <span> {{getProductNameById(product.product.id)}} ({{product.quantity}} L)</span>
+                            <i *ngIf="product.matched" class="fas fa-check"
+                               style="color: greenyellow; margin-left: 1em" aria-hidden="true"></i>
+                            <span *ngIf="!product.matched"
+                                  style="color: grey; margin-left: 1em">{{'PENDING' | translate}}
+                              : ({{product.quantity - product.matchedQuantity}} L)</span>
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="control-label col-md-3 col-sm-3 col-xs-12">{{'PRODUCT' | translate}} <span
+                      class="required">*</span>
+                    </label>
+                    <div class="col-md-6 col-sm-6 col-xs-12">
+                      <div class="charge-products">
+                        <div class="charge-product" *ngFor="let product of products; let i = index">
+                          <b>{{product.name}}</b>
+                          <mat-form-field>
+                            <mat-label>{{'QUANTITY' | translate}}</mat-label>
+                            <input matInput [id]="'quantity-' + i" type="number" min="0"
+                                   [(ngModel)]="quantities[i]" [ngModelOptions]="{standalone: true}"
+                                   (ngModelChange)="revalidateField('quantity')" autocomplete="off">
+                            <span matTextPrefix>L&nbsp;</span>
+                          </mat-form-field>
+                          <mat-form-field>
+                            <mat-label>{{'PRICE' | translate}}</mat-label>
+                            <input matInput [id]="'price-' + i" type="number" min="0"
+                                   [(ngModel)]="prices[i]" [ngModelOptions]="{standalone: true}" autocomplete="off">
+                            <span matTextPrefix>€/m³&nbsp;</span>
+                          </mat-form-field>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <div class="col-md-6 col-sm-6 col-xs-12 col-md-offset-3">
+                      <span class="help-error-block"
+                            [hidden]="!errors.quantity.error">{{errors.quantity.errorTag | translate}}</span>
+                    </div>
+                  </div>
+
+                  <server-exception [error]="serverError" *ngIf="serverError"></server-exception>
+                  <div class="ln_solid"></div>
+                  <div class="form-group">
+                    <div class="col-md-6 col-sm-6 col-xs-12 col-md-offset-3">
+                      <button type="button" class="btn btn-primary submit"
+                              (click)="submitProductForm(stepper)">{{'NEXT' | translate}}</button>
+                      <button type="button" class="btn btn-default submit"
+                              (click)="resetProductForm()">{{'RESET' | translate}}</button>
+                      <button type="button" class="btn btn-default submit"
+                              (click)="cancel()">{{'CANCEL' | translate}}</button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </mat-step>
+            <mat-step [editable]="false">
+              <ng-template matStepLabel>{{'CONFIRM' | translate}}</ng-template>
+              <div data-parsley-validate class="form-horizontal form-label-left" style="margin-top: 1em">
+
+                <div class="form-group" *ngIf="chargeOrder">
+                  <label class="control-label col-md-3 col-sm-3 col-xs-12" for="c_code">{{'CODE' | translate}}
+                  </label>
+                  <div class="col-md-6 col-sm-6 col-xs-12">
+                    <mat-form-field style="width: 100%;" floatLabel="auto">
+                      <input matInput id="c_code" type="text" maxlength="40" placeholder="{{'CODE' | translate}}"
+                             disabled
+                             value="{{chargeOrder.code}}"/>
+                    </mat-form-field>
+                  </div>
+                </div>
+
+                <div class="form-group" *ngIf="chargeOrder && chargeOrder.order">
+                  <label class="control-label col-md-3 col-sm-3 col-xs-12" for="c_order">{{'ORDER' | translate}}
+                  </label>
+                  <div class="col-md-6 col-sm-6 col-xs-12">
+                    <mat-form-field *ngIf="chargeOrder.order.id != constants.DEFAULT_UUID_VALUE" style="width: 100%;"
+                                    floatLabel="auto">
+                      <a (click)="showOrder(chargeOrder.order.id)">
+                        <input style="cursor: pointer" matInput id="c_order" type="text"
+                               maxlength="40" placeholder="{{'ORDER' | translate}}" disabled
+                               value="{{chargeOrder.order.fid}}"/>
+                      </a>
+                      <span matTextSuffix (click)="showOrder(chargeOrder.order.id)" style="cursor: pointer"><span
+                        class="far fa-eye"></span></span>
+                    </mat-form-field>
+                    <mat-form-field *ngIf="chargeOrder.order.id === constants.DEFAULT_UUID_VALUE" style="width: 100%;"
+                                    floatLabel="auto">
+                      <input matInput id="c_order" type="text"
+                             maxlength="40" placeholder="{{'ORDER' | translate}}" disabled
+                             value="{{constants.DEFAULT_NO_VALUE_STRING}}"/>
+                    </mat-form-field>
+                  </div>
+                </div>
+
+                <div class="form-group"
+                     *ngIf="chargeOrder && chargeOrder.order && chargeOrder.order.id != constants.DEFAULT_UUID_VALUE">
+                  <label class="control-label col-md-3 col-sm-3 col-xs-12"
+                         for="c_clients">{{'ORDER_PRODUCTS' | translate}}
+                  </label>
+                  <div class="col-md-6 col-sm-6 col-xs-12">
+                    <div class="cisvia-list" id="c_clients">
+                      <div class="cisvia-list-row" *ngFor="let orderClient of chargeOrder.order.clients">
+                        <a class="cisvia-list-line"><b>{{getClientNameById(orderClient.client.id)}}</b>
+                          - {{getLocationNameById(orderClient.location.id)}}</a>
+                        <p class="cisvia-list-line" *ngFor="let product of orderClient.products">
+                          <span> {{getProductNameById(product.product.id)}} ({{product.quantity}} L)</span>
+                          <i *ngIf="product.matched" class="fas fa-check"
+                             style="color: greenyellow; margin-left: 1em" aria-hidden="true"></i>
+                          <span *ngIf="!product.matched" style="color: grey; margin-left: 1em">{{'PENDING' | translate}}
+                            : ({{product.quantity - product.matchedQuantity}} L)</span>
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-group" *ngIf="chargeOrder">
+                  <label class="control-label col-md-3 col-sm-3 col-xs-12" for="c_provider">{{'PROVIDER' | translate}}
+                  </label>
+                  <div class="col-md-6 col-sm-6 col-xs-12">
+                    <mat-form-field style="width: 100%;" floatLabel="auto">
+                      <input matInput id="c_provider" type="text" maxlength="40"
+                             placeholder="{{'PROVIDER' | translate}}" disabled
+                             value="{{getProviderNameOnChargeOrder()}}"/>
+                    </mat-form-field>
+                  </div>
+                </div>
+
+                <div class="form-group" *ngIf="chargeOrder">
+                  <label class="control-label col-md-3 col-sm-3 col-xs-12" for="c_terminal">{{'TERMINAL' | translate}}
+                  </label>
+                  <div class="col-md-6 col-sm-6 col-xs-12">
+                    <mat-form-field style="width: 100%;" floatLabel="auto">
+                      <input matInput id="c_terminal" type="text" maxlength="40"
+                             placeholder="{{'TERMINAL' | translate}}" disabled
+                             value="{{getTerminalNameOnChargeOrder()}}"/>
+                    </mat-form-field>
+                    <span class="help-error-block" *ngIf="!bTerminalMatch" style="color: orangered"><i
+                      class="fas fa-exclamation-triangle" aria-hidden="true"></i> {{'TERMINAL_DONT_MATCH' | translate}}</span>
+                  </div>
+                </div>
+
+                <div class="form-group" *ngIf="chargeOrder">
+                  <label class="control-label col-md-3 col-sm-3 col-xs-12" for="c_cae">{{'CAE' | translate}}
+                  </label>
+                  <div class="col-md-6 col-sm-6 col-xs-12">
+                    <mat-form-field style="width: 100%;" floatLabel="auto">
+                      <input matInput id="c_cae" type="text" maxlength="40" placeholder="{{'CAE' | translate}}" disabled
+                             value="{{getCaeNameOnChargeOrder()}}"/>
+                    </mat-form-field>
+                    <span class="help-error-block" *ngIf="!bCaeMatch" style="color: orangered"><i
+                      class="fas fa-exclamation-triangle" aria-hidden="true"></i> {{'CAE_DONT_MATCH' | translate}}</span>
+                  </div>
+                </div>
+
+                <div class="form-group" *ngIf="chargeOrder">
+                  <label class="control-label col-md-3 col-sm-3 col-xs-12"
+                         for="c_expiration">{{'EXPIRATION' | translate}}
+                  </label>
+                  <div class="col-md-6 col-sm-6 col-xs-12">
+                    <mat-form-field style="width: 100%;" floatLabel="auto">
+                      <input matInput id="c_expiration" type="text" maxlength="40"
+                             placeholder="{{'EXPIRATION' | translate}}" disabled
+                             value="{{formatTimestampToDateTime(chargeOrder.expiration)}}"/>
+                    </mat-form-field>
+                    <span class="help-error-block" *ngIf="!bDateMatch" style="color: orangered"><i
+                      class="fas fa-exclamation-triangle" aria-hidden="true"></i> {{'DATE_DONT_MATCH' | translate}}</span>
+                  </div>
+                </div>
+
+                <div class="form-group" *ngIf="chargeOrder && bProductMatch">
+                  <label class="control-label col-md-3 col-sm-3 col-xs-12">{{'PRODUCTS' | translate}}
+                  </label>
+                  <div class="col-md-6 col-sm-6 col-xs-12">
+                    <div class="cisvia-list" id="c_products">
+                      <ng-container *ngFor="let product of products; let i = index">
+                        <div class="cisvia-list-row" *ngIf="quantities[i] > 0">
+                          <div class="cisvia-list-line">
+                            <div class="col-md-4 col-sm-4 col-xs-12" style="margin-top: .8em">
+                              {{product.name}} <span *ngIf="!bGlobalProductMatch && !bProductMatch[i]"
+                                                     style="color: red"><i
+                              class="fas fa-exclamation-triangle" aria-hidden="true"></i></span>
+                            </div>
+                            <div class="col-md-4 col-sm-4 col-xs-12">
+                              <mat-form-field style="width: 100%" floatLabel="auto">
+                                <input matInput id="c_quantity" type="number" maxlength="40"
+                                       placeholder="{{'QUANTITY' | translate}}"
+                                       disabled value="{{quantities[i]}}"/>
+                                <span matTextPrefix>L&nbsp;</span>
+                              </mat-form-field>
+                            </div>
+                            <div class="col-md-4 col-sm-4 col-xs-12">
+                              <mat-form-field style="width: 100%" floatLabel="auto">
+                                <input matInput id="c_price" type="number" maxlength="40"
+                                       placeholder="{{'PRICE' | translate}}"
+                                       disabled value="{{(prices[i] ? prices[i] : 0)}}"/>
+                                <span matTextPrefix>€/m3&nbsp;</span>
+                              </mat-form-field>
+                            </div>
+                          </div>
+                          <mat-divider></mat-divider>
+                        </div>
+                      </ng-container>
+                      <div class="cisvia-list-row">
+                        <div class="cisvia-list-line">
+                          <div class="col-md-4 col-sm-4 col-xs-12" style="margin-top: .8em">
+                            <b>TOTAL</b>
+                          </div>
+                          <div class="col-md-4 col-sm-4 col-xs-12">
+                            <mat-form-field style="width: 100%" floatLabel="auto">
+                              <input matInput id="c_total_quantity" type="number" maxlength="40"
+                                     disabled value="{{getTotalQuantity()}}"/>
+                              <span matTextPrefix>L&nbsp;</span>
+                            </mat-form-field>
+                          </div>
+                          <div class="col-md-4 col-sm-4 col-xs-12">
+                            <mat-form-field style="width: 100%" floatLabel="auto">
+                              <input matInput id="c_total_price" type="number" maxlength="40"
+                                     disabled value="{{getTotalPrice()}}"/>
+                              <span matTextPrefix>€/m3&nbsp;</span>
+                            </mat-form-field>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <span class="help-error-block" *ngIf="!bGlobalProductMatch" style="color: red"><i
+                      class="fas fa-exclamation-triangle" aria-hidden="true"></i> {{'PRODUCT_UNMATCH' | translate}}</span>
+                    <span class="help-error-block" *ngIf="bGlobalProductMatch && !bQuantityMatch && !bQuantityGreater"
+                          style="color: orangered"><i
+                      class="fas fa-exclamation-triangle" aria-hidden="true"></i> {{'QUANTITY_UNMATCH' | translate}}</span>
+                    <span class="help-error-block" *ngIf="bGlobalProductMatch && !bQuantityMatch && bQuantityGreater"
+                          style="color: orangered"><i
+                      class="fas fa-exclamation-triangle" aria-hidden="true"></i> {{'QUANTITY_GREATER' | translate}}</span>
+                  </div>
+                </div>
+                <form [formGroup]="confirmForm">
+
+                  <div class="form-group">
+                    <label class="control-label col-md-3 col-sm-3 col-xs-12" for="notes">{{'NOTES' | translate}}
+                    </label>
+                    <div class="col-md-6 col-sm-6 col-xs-12">
+                      <mat-form-field style="width: 100%;">
+                          <textarea style="resize: none;" matInput id="notes" type="text" maxlength="10"
+                                    formControlName="notes"
+                                    placeholder="{{'NOTES' | translate}}" autocomplete="off"></textarea>
+                      </mat-form-field>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="control-label col-md-3 col-sm-3 col-xs-12" for="modality">{{'MODALITY' | translate}}
+                    </label>
+                    <div class="col-md-6 col-sm-6 col-xs-12">
+                      <mat-form-field style="width: 100%;">
+                          <textarea style="resize: none;" matInput id="modality" type="text" maxlength="10"
+                                    formControlName="modality"
+                                    placeholder="{{'MODALITY' | translate}}" autocomplete="off"></textarea>
+                      </mat-form-field>
+                    </div>
+                  </div>
+                </form>
+
+                <server-exception [error]="serverError" *ngIf="serverError"></server-exception>
+                <div class="ln_solid"></div>
+                <div class="form-group">
+                  <div class="col-md-6 col-sm-6 col-xs-12 col-md-offset-3">
+                    <button *ngIf="bGlobalProductMatch && bDateMatch && bTerminalMatch;else confirmDisabled"
+                            type="button" class="btn btn-primary submit"
+                            (click)="submitForm()">{{'CONFIRM' | translate}}</button>
+                    <ng-template #confirmDisabled>
+                      <button type="button" class="btn btn-primary custom-disabled"
+                              matTooltip="{{'CANT_CONFIRM' | translate}}" [attr.aria-label]="'CANT_CONFIRM' | translate">{{'CONFIRM' | translate}}</button>
+                    </ng-template>
+                    <button type="button" class="btn btn-default submit"
+                            (click)="resetForm()">{{'RESET' | translate}}</button>
+                    <button type="button" class="btn btn-default submit"
+                            (click)="cancel()">{{'CANCEL' | translate}}</button>
+                  </div>
+                </div>
+              </div>
+            </mat-step>
+          </mat-horizontal-stepper>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+</div>

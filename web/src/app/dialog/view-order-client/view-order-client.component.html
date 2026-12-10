@@ -1,0 +1,79 @@
+<div class="row">
+  <div class="col-md-12 col-sm-12 col-xs-12">
+    <div class="x_panel">
+      <div class="x_content">
+        <div class="form-horizontal form-label-left">
+          <h3>{{this.order.fid}}</h3>
+
+          <ng-container *ngIf="!loading">
+            <p-table #dataTable [value]="productList"
+                     responsiveLayout="scroll">
+              <ng-template pTemplate="header">
+                <tr>
+                  <th style="width: 15%">{{'CLIENT' | translate}}</th>
+                  <th style="width: 15%">{{'LOCATION' | translate}}</th>
+                  <th>{{'PRODUCT' | translate}}</th>
+                  <th>{{'QUANTITY' | translate}}</th>
+                  <th>{{'QUANTITY_SHIPPED' | translate}}</th>
+                  <th>{{'QUANTITY_UNLOAD' | translate}}</th>
+                  <th>{{'QUANTITY_CONFIRMED' | translate}}</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-productList>
+                <tr>
+                  <td>
+                    {{getClientNameById(productList.orderClient.client.id)}}
+                  </td>
+
+                  <td>
+                    {{getLocationNameById(productList.orderClient.location.id)}}
+                  </td>
+
+                  <td>
+                    {{getProductNameById(productList.orderProduct.product.id)}}
+                  </td>
+
+                  <td>
+                    {{productList.orderProduct.quantity}} L
+                  </td>
+
+                  <td>
+                    <span
+                      *ngIf="productList.orderProduct.shippedQuantity !== -1">{{productList.orderProduct.shippedQuantity}}
+                      L</span>
+                    <span *ngIf="productList.orderProduct.shippedQuantity === -1">?</span>
+                  </td>
+
+                  <td>
+                    <span
+                      *ngIf="productList.orderProduct.unloadedQuantity !== -1">{{productList.orderProduct.unloadedQuantity}}
+                      L</span>
+                    <span *ngIf="productList.orderProduct.unloadedQuantity === -1">?</span>
+                  </td>
+
+                  <td>
+                    <span
+                      *ngIf="productList.orderProduct.confirmedQuantity !== -1">{{productList.orderProduct.confirmedQuantity}}
+                      L</span>
+                    <span *ngIf="productList.orderProduct.confirmedQuantity === -1">?</span>
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </ng-container>
+
+          <ng-container *ngIf="loading">
+            <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+          </ng-container>
+
+          <div class="form-group" style="margin-top: 2em">
+            <div class="col-md-12 col-sm-12 col-xs-12 center-text">
+              <button type="button" class="btn btn-default submit" (click)="cancel()">{{'BACK' | translate}}</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

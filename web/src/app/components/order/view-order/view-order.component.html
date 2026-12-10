@@ -1,0 +1,153 @@
+<div class="row">
+  <div class="col-md-12 col-sm-12 col-xs-12">
+    <div class="x_panel">
+      <div class="x_title">
+        <page-header title="{{ 'VIEW_ORDERS' | translate}}" icon="fas fa-eye"></page-header>
+        <ul class="nav navbar-right panel_toolbox"></ul>
+        <div class="clearfix"></div>
+      </div>
+      <div class="x_content">
+        <ng-container *ngIf="loading">
+          <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+        </ng-container>
+        <ng-container *ngIf="!loading">
+          <div class="form-horizontal form-label-left">
+
+            <div class="form-group">
+              <label class="control-label col-md-3 col-sm-3 col-xs-12" for="id">ID
+              </label>
+              <div class="col-md-6 col-sm-6 col-xs-12">
+                <mat-form-field style="width: 100%;" floatLabel="auto">
+                  <input matInput id="id" type="text" maxlength="40" placeholder="Id" disabled value="{{order.fid}}"/>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="control-label col-md-3 col-sm-3 col-xs-12" for="terminal">{{'TERMINAL' | translate}}
+              </label>
+              <div class="col-md-6 col-sm-6 col-xs-12">
+                <mat-form-field style="width: 100%;" floatLabel="auto">
+                  <input matInput id="terminal" type="text" maxlength="40" placeholder="{{'TERMINAL' | translate}}"
+                         disabled
+                         value="{{order.terminal ? order.terminal.name : constants.DEFAULT_NO_VALUE_STRING}}"/>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="control-label col-md-3 col-sm-3 col-xs-12" for="cae">{{'CAE' | translate}}
+              </label>
+              <div class="col-md-6 col-sm-6 col-xs-12">
+                <mat-form-field style="width: 100%;" floatLabel="auto">
+                  <input matInput id="cae" type="text" maxlength="40" placeholder="{{'CAE' | translate}}" disabled
+                         value="{{order.cae ? order.cae.name : constants.DEFAULT_NO_VALUE_STRING}}"/>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="control-label col-md-3 col-sm-3 col-xs-12" for="clients"
+                     style="margin-top: 1.1em">{{'CLIENTS' | translate}}
+              </label>
+              <div class="col-md-6 col-sm-6 col-xs-12">
+                <div class="cisvia-list" id="clients">
+                  <div class="cisvia-list-row" *ngFor="let orderClient of order.clients">
+                    <a class="cisvia-list-line"><b>{{orderClient.client.name}}</b> - {{orderClient.location.name}}</a>
+                    <p class="cisvia-list-line" *ngFor="let product of orderClient.products">
+                      <span> {{product.product.name}} ({{product.quantity}} L)</span>
+                      <i *ngIf="product.matched" class="fas fa-check" style="color: greenyellow; margin-left: 1em" aria-hidden="true"></i>
+                      <span *ngIf="!product.matched" style="color: grey; margin-left: 1em">{{'PENDING' | translate}}
+                        : ({{product.quantity - product.matchedQuantity}} L)</span>
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 2em">
+              <label class="control-label col-md-3 col-sm-3 col-xs-12" for="date">{{'DATE' | translate}}
+              </label>
+              <div class="col-md-6 col-sm-6 col-xs-12">
+                <mat-form-field style="width: 100%;" floatLabel="auto">
+                  <input matInput id="date" placeholder="{{'DATE' | translate}}" disabled
+                         value="{{dateFormat(order.date, 'DD/MM/YYYY')}}"/>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="form-group" *ngIf="order">
+              <label class="control-label col-md-3 col-sm-3 col-xs-12"
+                     for="c_dateFrom">{{'DELIVER' | translate}} {{'DATE_FROM' | translate}}
+              </label>
+              <div class="col-md-2 col-sm-2 col-xs-12">
+                <mat-form-field style="width: 100%;" floatLabel="auto">
+                  <input matInput id="c_dateFrom" placeholder="{{'DATE_FROM' | translate}}" disabled
+                         value="{{dateFormat(order.dateFrom, 'HH:mm:ss')}}"/>
+                </mat-form-field>
+              </div>
+
+              <label class="control-label col-md-1 col-sm-1 col-xs-12" style="text-align: center"
+                     for="c_dateTo">{{'DATE_TO' | translate}}
+              </label>
+              <div class="col-md-2 col-sm-2 col-xs-12">
+                <mat-form-field style="width: 100%;" floatLabel="auto">
+                  <input matInput id="c_dateTo" placeholder="{{'DATE_TO' | translate}}" disabled
+                         value="{{dateFormat(order.dateTo, 'HH:mm:ss')}}"/>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="control-label col-md-3 col-sm-3 col-xs-12">{{'STATUS' | translate}}
+              </label>
+              <div class="col-md-6 col-sm-6 col-xs-12">
+                <span style="margin-top: .7em"
+                      [class]="mapStatusBadgeColor(order.status, statuses)">{{mapStatus(order.status, statuses)}}</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="control-label col-md-3 col-sm-3 col-xs-12">{{'HISTORIFIED' | translate}}
+              </label>
+              <div class="col-md-6 col-sm-6 col-xs-12" style="margin-top: .6em">
+                <mat-checkbox [checked]="order.historified" [disabled]="true"></mat-checkbox>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="control-label col-md-3 col-sm-3 col-xs-12" for="notes">{{'NOTES' | translate}}
+              </label>
+              <div class="col-md-6 col-sm-6 col-xs-12">
+                <mat-form-field style="width: 100%;" floatLabel="auto">
+                  <textarea style="resize: none" matInput id="notes" type="text" maxlength="1024"
+                            placeholder="{{'NOTES' | translate}}" disabled
+                            value="{{(order.notes ? order.notes : constants.DEFAULT_NO_VALUE_STRING)}}"></textarea>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <ng-container *ngIf="showButtons">
+              <div class="ln_solid"></div>
+              <div class="form-group">
+                <div class="col-md-6 col-sm-6 col-xs-12 col-md-offset-3">
+                  <button type="button" class="btn btn-default submit"
+                          (click)="cancel()">{{'BACK' | translate}}</button>
+                </div>
+              </div>
+            </ng-container>
+            <ng-container *ngIf="!showButtons">
+              <div class="ln_solid"></div>
+              <div class="form-group">
+                <div class="col-md-6 col-sm-6 col-xs-12 col-md-offset-3">
+                  <button type="button" class="btn btn-default submit"
+                          (click)="close()">{{'CLOSE' | translate}}</button>
+                </div>
+              </div>
+            </ng-container>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+</div>

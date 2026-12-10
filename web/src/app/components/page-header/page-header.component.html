@@ -1,0 +1,21 @@
+<div class="page-title cisvia-page-header">
+  <nav class="page-breadcrumb" [attr.aria-label]="'BREADCRUMB' | translate"><a routerLink="/home">{{'HOME' | translate}}</a><i class="fas fa-chevron-right" aria-hidden="true"></i><span aria-current="page">{{title.replace('->', '→')}}</span></nav>
+  <div class="title_left">
+    <h3><i [class]="icon" aria-hidden="true"></i> {{title.replace('->', '→')}}</h3>
+  </div>
+  <a *ngIf="returnToTrace" class="trace-return" [routerLink]="'/trace'" [queryParams]="traceParams"><i class="fas fa-arrow-left" aria-hidden="true"></i> {{'RETURN_TO_ACTIVITY' | translate}}</a>
+  <ng-content></ng-content>
+  <div class="title_right entity-actions" *ngIf="actionButtons">
+    <ng-container *ngFor="let actionButton of actionButtons">
+      <button *ngIf="actionButton" type="button" class="btn"
+              [ngClass]="buttonStyle(actionButton)"
+              [routerLink]="actionButton.route || null" [queryParams]="actionButton.queryParams"
+              [disabled]="!actionButton.enabled" [attr.aria-label]="actionButton.label"
+              (click)="actionButton.goBack ? goBack() : actionButton.action ? sendAction(actionButton.action) : null"
+              (mouseenter)="onMouseEnter()" (mouseleave)="onMouseLeave()">
+        <i *ngIf="actionButton.icon" [class]="actionButton.icon" aria-hidden="true"></i>
+        <span>{{actionButton.label}}</span>
+      </button>
+    </ng-container>
+  </div>
+</div>

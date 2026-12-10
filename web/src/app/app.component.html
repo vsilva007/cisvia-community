@@ -1,0 +1,7 @@
+<aside *ngIf="demoAccess.active" class="demo-banner" role="status">
+  <strong>{{'DEMO_MODE' | translate}}</strong> {{'DEMO_LOGIN_HELP' | translate}}
+  <span *ngIf="demoAccess.usage"> · {{'ORDERS' | translate}} {{demoAccess.usage.order.length}}/5 · {{'CHARGE_ORDERS' | translate}} {{demoAccess.usage.charge_order.length}}/5 · {{'WORK_ORDERS' | translate}} {{demoAccess.usage.planning.length}}/5 · {{'TASKS' | translate}} {{demoAccess.usage.planning_task.length}}/5 · {{'INCIDENCES' | translate}} {{demoAccess.usage.planning_task_incidence.length}}/5 · {{'ASSIGNATIONS' | translate}} {{demoAccess.usage.assignments}}/5</span>
+</aside>
+<router-outlet></router-outlet>
+<!--<ng2-slim-loading-bar [color]="loadingBarOptions.color" [height]="loadingBarOptions.height"></ng2-slim-loading-bar>-->
+<!--<simple-notifications [options]="notificationOptions"></simple-notifications>-->

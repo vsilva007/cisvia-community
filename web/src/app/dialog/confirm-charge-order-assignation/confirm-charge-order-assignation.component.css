@@ -1,0 +1,11 @@
+.custom-disabled {
+  background-color: #eeeeee;
+  border: 1px solid #ccc;
+  cursor: not-allowed;
+}
+
+.custom-disabled:active {
+  background-color: #eeeeee;
+  border: 1px solid #ccc;
+  cursor: not-allowed;
+}

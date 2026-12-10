@@ -1,0 +1,141 @@
+<div class="row completion-dialog">
+  <div class="col-md-12 col-sm-12 col-xs-12">
+    <div class="x_panel">
+      <div class="x_title">
+        <page-header title="{{ 'COMPLETE_PLANNING' | translate}}" icon="fas fa-tasks">
+        </page-header>
+        <ul class="nav navbar-right panel_toolbox"></ul>
+        <div class="clearfix"></div>
+      </div>
+      <div class="x_content">
+        <div class="mat-elevation-z8">
+          <p *ngIf="failed" role="alert">{{'PLANNING_LOAD_FAILED' | translate}} <button type="button" class="btn btn-default" (click)="getData()">{{'RETRY' | translate}}</button></p>
+          <mat-form-field style="width: 100%; margin-top: 1em">
+<span matPrefix class="filter-search-icon"><i class="fas fa-search" aria-hidden="true"></i></span>
+            <input matInput (input)="applyFilter($event.target.value)" placeholder="{{'SEARCH_RECORDS' | translate}}">
+            <app-filter-help matSuffix mode="basic"></app-filter-help>
+            </mat-form-field>
+          <ng-container *ngIf="!loading &&  dataSource.filteredData.length > 0">
+            <mat-table #table matSort [dataSource]="dataSource">
+
+              <ng-container matColumnDef="id">
+                <mat-header-cell mat-sort-header="id" *matHeaderCellDef>ID</mat-header-cell>
+                <mat-cell *matCellDef="let element"
+                          [matTooltip]="element.task.fid">{{element.task.fid}}</mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="type">
+                <mat-header-cell mat-sort-header="type" *matHeaderCellDef>{{'TYPE' | translate}}</mat-header-cell>
+                <mat-cell *matCellDef="let element">
+                  <span *ngIf="element.task.type === 1" matTooltip="Load"><i style="color: darkblue"
+                                                                             class="fas fa-sign-in-alt" aria-hidden="true"></i></span>
+                  <span *ngIf="element.task.type === 2" matTooltip="Download"><i style="color: green"
+                                                                                 class="fas fa-sign-out-alt" aria-hidden="true"></i></span>
+                </mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="product">
+                <mat-header-cell mat-sort-header="product" *matHeaderCellDef>{{'PRODUCT' | translate}}</mat-header-cell>
+                <mat-cell *matCellDef="let element">{{element.task.product}}</mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="quantity">
+                <mat-header-cell mat-sort-header="quantity"
+                                 *matHeaderCellDef>{{'QUANTITY' | translate}}</mat-header-cell>
+                <mat-cell *matCellDef="let element">{{element.task.quantity}}</mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="clientName">
+                <mat-header-cell mat-sort-header="clientName"
+                                 *matHeaderCellDef>{{'CLIENT' | translate}}</mat-header-cell>
+                <mat-cell *matCellDef="let element">
+                  <span *ngIf="element.task.type === 2">{{element.task.clientName}}</span>
+                  <span *ngIf="element.task.type === 1">{{constants.DEFAULT_NO_VALUE_STRING}}</span>
+                </mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="locationName">
+                <mat-header-cell mat-sort-header="locationName"
+                                 *matHeaderCellDef>{{'LOCATION' | translate}}</mat-header-cell>
+                <mat-cell *matCellDef="let element">
+                  <span *ngIf="element.task.type === 2">{{element.task.locationName}}</span>
+                  <span *ngIf="element.task.type === 1">{{constants.DEFAULT_NO_VALUE_STRING}}</span>
+                </mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="caeName">
+                <mat-header-cell mat-sort-header="caeName" *matHeaderCellDef>{{'CAE' | translate}}</mat-header-cell>
+                <mat-cell *matCellDef="let element">
+                  <span *ngIf="element.task.type === 1">{{element.task.caeName}}</span>
+                  <span *ngIf="element.task.type === 2">{{constants.DEFAULT_NO_VALUE_STRING}}</span>
+                </mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="chargeOrderCode">
+                <mat-header-cell mat-sort-header="chargeOrderCode"
+                                 *matHeaderCellDef>{{'CODE' | translate}}</mat-header-cell>
+                <mat-cell *matCellDef="let element">
+                  <span *ngIf="element.task.type === 1">{{element.task.chargeOrderCode}}</span>
+                  <span *ngIf="element.task.type === 2">{{constants.DEFAULT_NO_VALUE_STRING}}</span>
+                </mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="terminalName">
+                <mat-header-cell mat-sort-header="terminalName"
+                                 *matHeaderCellDef>{{'TERMINAL' | translate}}</mat-header-cell>
+                <mat-cell *matCellDef="let element">
+                  <span *ngIf="element.task.type === 1">{{element.task.terminalName}}</span>
+                  <span *ngIf="element.task.type === 2">{{constants.DEFAULT_NO_VALUE_STRING}}</span>
+                </mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="confirmedQuantity">
+                <mat-header-cell mat-sort-header="confirmedQuantity"
+                                 *matHeaderCellDef>{{'QUANTITY_CONFIRMED' | translate}}</mat-header-cell>
+                <mat-cell *matCellDef="let element">
+                  <mat-form-field style="width: 100%;margin-top: .8em" floatLabel="auto">
+                    <input matInput id="c_confirmQuantity" type="number" maxlength="40" placeholder=""
+                           [(ngModel)]="element.confirmedQuantity" (focus)="restartQuantity(element)"/>
+                    <span matTextPrefix>L&nbsp;</span>
+                  </mat-form-field>
+                </mat-cell>
+              </ng-container>
+
+              <mat-header-row
+                *matHeaderRowDef="['id', 'type', 'product', 'quantity', 'clientName', 'locationName', 'caeName', 'chargeOrderCode', 'terminalName', 'confirmedQuantity']"></mat-header-row>
+              <mat-row
+                *matRowDef="let row; columns: ['id', 'type', 'product', 'quantity', 'clientName', 'locationName', 'caeName', 'chargeOrderCode', 'terminalName', 'confirmedQuantity']"></mat-row>
+            </mat-table>
+
+            <mat-paginator #paginator [length]="dataSource.data.length" [pageSize]="8" showFirstLastButtons
+                           [hidePageSize]="true"></mat-paginator>
+          </ng-container>
+          <ng-container *ngIf="!loading && dataSource.filteredData.length === 0">
+            <p>{{'NODATA' | translate}}</p>
+          </ng-container>
+          <ng-container *ngIf="loading">
+            <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+          </ng-container>
+
+          <div class="ln_solid"></div>
+          <div class="form-group">
+            <div class="center-text col-md-12 col-sm-12 col-xs-12">
+              <div *ngIf="planningStatus === _planning.STATUS_COMPLETED" class="row" style="margin-bottom: 1em">
+                <span><i class="fas fa-exclamation-circle" aria-hidden="true"></i> {{'PLANNING_ALREADY_COMPLETE' | translate}}</span>
+              </div>
+              <div class="row" style="margin-bottom: 1em">
+                <span class="help-error-block" [hidden]="!errors.quantity.error">{{errors.quantity.errorTag | translate}}</span>
+              </div>
+              <div class="row">
+                <button type="submit" class="btn btn-primary submit"
+                        [disabled]="loading || failed || !rows.length" (click)="confirm()">{{'CONFIRM' | translate}}</button>
+                <button type="button" class="btn btn-default submit"
+                        (click)="cancel()">{{'CANCEL' | translate}}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 64" role="img" aria-label="Cisvia">
+  <rect x="0" y="0" width="64" height="64" rx="19" fill="#087f75"/>
+  <path d="M43 19a18 18 0 1 0 0 26" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="46" cy="32" r="4" fill="#8ce2c8"/>
+  <text x="80" y="47" fill="#ffffff" font-family="Arial, sans-serif" font-size="49" font-weight="700" letter-spacing="-2">cisvia</text>
+</svg>

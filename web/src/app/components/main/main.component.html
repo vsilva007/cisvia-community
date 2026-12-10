@@ -1,0 +1,13 @@
+<div class="container body">
+  <div class="main_container">
+    <sd-toolbar></sd-toolbar>
+    <div class="right_col" role="main" style="min-height: 100vh">
+      <router-outlet></router-outlet>
+    </div>
+  </div>
+</div>
+<button *ngIf="showBackToTop" type="button" class="back-to-top"
+        [attr.aria-label]="'BACK_TO_TOP' | translate" [title]="'BACK_TO_TOP' | translate"
+        (click)="scrollToTop()">
+  <i class="fa fa-arrow-up" aria-hidden="true"></i>
+</button>

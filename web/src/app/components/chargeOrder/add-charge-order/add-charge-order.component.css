@@ -1,0 +1,44 @@
+.help-error-block {
+  display: block;
+  margin-top: 5px;
+  padding-left: 5px;
+  margin-bottom: 10px;
+  color: #E74C3C;
+  text-align: left;
+}
+
+::ng-deep .owl-dt-calendar-table .owl-dt-calendar-cell-content {
+  font-size: medium;
+}
+
+::ng-deep .owl-dt-control-period-button .owl-dt-control-button-content {
+  font-size: medium;
+}
+
+::ng-deep .owl-dt-calendar-table .owl-dt-calendar-header .owl-dt-weekdays th {
+  font-size: medium;
+}
+
+::ng-deep .owl-dt-timer-content .owl-dt-timer-input {
+  font-size: medium;
+}
+
+::ng-deep .owl-dt-container-control-button .owl-dt-control-button-content {
+  font-size: small;
+}
+
+::ng-deep .mat-nav-list .mat-list-item:hover {
+  background: none;
+}
+
+.custom-disabled {
+  background-color: #eeeeee;
+  border: 1px solid #ccc;
+  cursor: not-allowed;
+}
+
+.custom-disabled:active {
+  background-color: #eeeeee;
+  border: 1px solid #ccc;
+  cursor: not-allowed;
+}

@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+  <com.google.android.material.appbar.MaterialToolbar android:id="@+id/toolbar" android:layout_width="match_parent" android:layout_height="?attr/actionBarSize" android:background="@color/windowBackground" app:title="@string/create_incidence" app:titleTextColor="@color/cisviaInk" app:navigationIcon="@drawable/cisvia_back" app:navigationContentDescription="@string/back" />
+  <androidx.core.widget.NestedScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="24dp">
+      <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/incidence_hint" android:textAppearance="@style/CisviaBody" />
+      <com.google.android.material.textfield.TextInputLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:hint="@string/details">
+        <com.google.android.material.textfield.TextInputEditText android:id="@+id/text_incidenceDetails" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:inputType="textMultiLine|textCapSentences" android:minLines="5" android:gravity="top" android:maxLength="2000" />
+      </com.google.android.material.textfield.TextInputLayout>
+      <com.google.android.material.button.MaterialButton android:id="@+id/create_incidence_button" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/confirm" android:layout_marginTop="20dp" />
+    </LinearLayout>
+  </androidx.core.widget.NestedScrollView>
+</LinearLayout>

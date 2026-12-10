@@ -1,0 +1,210 @@
+<div class="row">
+  <div class="col-md-12 col-sm-12 col-xs-12">
+    <div class="x_panel">
+      <div class="x_title">
+        <page-header title="{{ 'CHARGE_ORDERS_HISTORY' | translate}}" icon="fas fa-truck"
+                     [actionButtons]="[
+                      {label: 'DEHISTORY' | translate, icon: 'fas fa-outdent', action: 'dehistorize', enabled: this.selection.selected.length > 0 && (hasPermission(constants.PERMISSION_ADMIN, user.role.permissions) || hasPermission(constants.PERMISSION_HISTORY_CHARGE_ORDERS_UNHISTORY, user.role.permissions))},
+                      {label: 'REFRESH' | translate, icon: 'fas fa-sync', action: 'refresh', enabled: true},
+                        {label: 'EXPORT' | translate, icon: 'fas fa-file-export', action: 'export', enabled: hasPermission(constants.PERMISSION_ADMIN, user.role.permissions) || hasPermission(constants.PERMISSION_HISTORY_CHARGE_ORDERS_EXPORT, user.role.permissions)}
+                     ]"
+                     (onAction)="doMenuAction($event)">
+        </page-header>
+        <ul class="nav navbar-right panel_toolbox"></ul>
+        <div class="clearfix"></div>
+      </div>
+      <div class="x_content">
+        <div class="mat-elevation-z8">
+          <div data-parsley-validate class="form-horizontal form-label-left col-md-12 col-sm-12 col-xs-12"
+               style="margin-top: 1em; margin-bottom: 1em">
+            <form [formGroup]="form">
+              <div class="control-label col-md-4 col-sm-4 col-xs-12" style="margin-top: .5em">
+                {{'DATE_HISTORY' | translate}}
+              </div>
+              <div class="col-md-3 col-sm-3 col-xs-12">
+                <mat-form-field style="width: 100%;">
+                  <input matInput id="date" [owlDateTime]="dt" [owlDateTimeTrigger]="dt" [selectMode]="'range'" #owlDate
+                         formControlName="date" placeholder="{{'DATE' | translate}}" autocomplete="off"
+                         (click)="revalidateField('date')"/>
+                  <span matTextSuffix><i class="fas fa-calendar-alt" aria-hidden="true"></i></span>
+                </mat-form-field>
+                <owl-date-time #dt [pickerMode]="'dialog'" [pickerType]="'calendar'" [startAt]="minDate"
+                               [firstDayOfWeek]="1"></owl-date-time>
+                <span class="help-error-block" [hidden]="!errors.date.error">{{errors.date.errorTag | translate}}</span>
+              </div>
+              <div class="col-md-4 col-sm-4 col-xs-12" style="margin-top: .5em">
+                <a (click)="confirm()" class="btn btn-primary"><i class="fas fa-check" aria-hidden="true"></i> {{'CONFIRM' | translate}}
+                </a>
+                <a (click)="resetForm()" class="btn btn-default"><i class="fas fa-ban" aria-hidden="true"></i> {{'RESET' | translate}}</a>
+              </div>
+            </form>
+          </div>
+
+          <mat-form-field style="width: 100%; margin-top: 1em">
+<span matPrefix class="filter-search-icon"><i class="fas fa-search" aria-hidden="true"></i></span>
+            <input matInput [value]="filteredChargeOrders_last" (keyup)="applyFilter($event.target.value, $event.key)"
+                   placeholder="{{'SEARCH_RECORDS' | translate}}">
+            <app-filter-help matSuffix mode="date"></app-filter-help>
+            </mat-form-field>
+
+          <ng-container *ngIf="!loading &&  dataSource.filteredData.length > 0">
+
+            <p-table styleClass="orders-table history-cards" #dataTable [value]="dataSource.data" [rows]="10" [paginator]="true"
+                     responsiveLayout="scroll"
+                     [pageLinks]="5" [rowsPerPageOptions]="[5,10,20]">
+              <ng-template pTemplate="header">
+                <tr>
+                  <th width="3%">
+                    <mat-checkbox (change)="$event ? masterToggle() : null"
+                                  [checked]="selection.hasValue() && isAllSelected()"
+                                  [indeterminate]="selection.hasValue() && !isAllSelected()">
+                    </mat-checkbox>
+                  </th>
+                  <th style="width: 7%">ID</th>
+                  <th style="width: 8%">{{'CODE' | translate}}</th>
+                  <th style="width: 11%">{{'PRODUCTS' | translate}}</th>
+                  <th style="width: 6%">{{'ORDER' | translate}}</th>
+                  <th style="width: 13%">{{'CLIENTS' | translate}}</th>
+                  <th style="width: 13%">{{'PTC' | translate}}</th>
+                  <th style="width: 7%">{{'CREATED' | translate}}</th>
+                  <th style="width: 7%">{{'EXPIRATION' | translate}}</th>
+                  <th style="width: 5%">{{'NOTES' | translate}}</th>
+                  <th style="width: 5%">{{'MODALITY' | translate}}</th>
+                  <th style="width: 6%">{{'UPDATED' | translate}}</th>
+                  <th style="width: 6%">{{'STATUS' | translate}}</th>
+                  <th style="width: 5%; text-align: center">{{'ACTIONS' | translate}}</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-chargeOrder>
+                <tr>
+                  <td>
+                    <mat-checkbox (click)="$event.stopPropagation()"
+                                  (change)="$event ? selection.toggle(chargeOrder) : null"
+                                  [checked]="selection.isSelected(chargeOrder)">
+                    </mat-checkbox>
+                  </td>
+
+                  <td class="entity-fid">{{chargeOrder.fid}}</td>
+
+                  <td [attr.data-label]="'CODE' | translate">
+                    <div>
+                      <span *ngIf="chargeOrder.code">
+                        <span>{{chargeOrder.code}}</span>
+                        <span class="badge bg-red" *ngIf="chargeOrder.duplicated">{{'DUPLICATE' | translate}}</span>
+                      </span>
+                      <span *ngIf="!chargeOrder.code">
+                        <span>{{constants.DEFAULT_NO_VALUE_STRING}}</span>
+                        <span class="badge bg-red" *ngIf="chargeOrder.duplicated">{{'DUPLICATE' | translate}}</span>
+                      </span>
+                    </div>
+                  </td>
+
+                  <td [attr.data-label]="'PRODUCTS' | translate">
+                    <a *ngIf="chargeOrder.products" style="cursor: pointer" (click)="showProduct(chargeOrder)">
+                      <p class="p-no-margin cell-clamp" [matTooltip]="printProduct(product)" matTooltipClass="cisvia-tooltip" *ngFor="let product of chargeOrder.products">{{printProduct(product)}}</p>
+                    </a>
+                    <span *ngIf="!chargeOrder.products">{{constants.DEFAULT_NO_VALUE_STRING}}</span>
+                  </td>
+
+                  <td [attr.data-label]="'ORDER' | translate">
+                    <a *ngIf="chargeOrder.order.id != constants.DEFAULT_UUID_VALUE"
+                       routerLink="/orders/{{chargeOrder.order.id}}/view">{{chargeOrder.order.fid}}</a>
+                    <span
+                      *ngIf="chargeOrder.order.id === constants.DEFAULT_UUID_VALUE">{{constants.DEFAULT_NO_VALUE_STRING}}</span>
+                  </td>
+
+                  <td [attr.data-label]="'CLIENTS' | translate">
+                    <span *ngIf="chargeOrder.order.id != constants.DEFAULT_UUID_VALUE">
+                      <span class="cell-clients" *ngFor="let client of chargeOrder.order.clients">
+                        <p class="p-no-margin cell-clamp" [matTooltip]="printClient(client)" matTooltipClass="cisvia-tooltip">
+                          {{printClient(client)}}
+                        </p>
+                        <p class="p-no-margin cell-clamp" [matTooltip]="formatProductOfOrder(product)" matTooltipClass="cisvia-tooltip"
+                           *ngFor="let product of client.products"><b>{{formatProductOfOrder(product)}}</b></p>
+                      </span>
+                    </span>
+                    <span
+                      *ngIf="chargeOrder.order.id === constants.DEFAULT_UUID_VALUE">{{constants.DEFAULT_NO_VALUE_STRING}}</span>
+                  </td>
+
+                  <td [attr.data-label]="'PTC' | translate">
+                    <div><span style="font-weight: bold">{{'PROVIDER' | translate}}: </span><a
+                      routerLink="/providers/{{chargeOrder.provider.id}}/view">{{chargeOrder.provider.name}}</a></div>
+                    <div><span style="font-weight: bold">{{'TERMINAL' | translate}}: </span><a
+                      routerLink="/terminals/{{chargeOrder.terminal.id}}/view">{{chargeOrder.terminal.name}}</a></div>
+                    <div><span style="font-weight: bold">{{'CAE' | translate}}: </span><a
+                      routerLink="/caes/{{chargeOrder.cae.id}}/view">{{chargeOrder.cae.name}}</a></div>
+                  </td>
+
+                  <td [attr.data-label]="'CREATED' | translate">
+                    <span class="cell-date" [matTooltip]="formatTimestampToDateTime(chargeOrder.created)">
+                      {{formatTimestampToDateTime(chargeOrder.created)}}
+                    </span>
+                  </td>
+
+                  <td [attr.data-label]="'EXPIRATION' | translate">
+                    <span class="cell-date" [matTooltip]="formatTimestampToDateTime(chargeOrder.expiration)">
+                      {{formatTimestampToDateTime(chargeOrder.expiration)}}
+                    </span>
+                  </td>
+
+                  <td [attr.data-label]="'NOTES' | translate">
+                    <div>
+                      <span *ngIf="chargeOrder.notes">
+                        <span class="cell-clamp" [matTooltip]="chargeOrder.notes" matTooltipClass="cisvia-tooltip">{{chargeOrder.notes}}</span>
+                      </span>
+                      <span *ngIf="!chargeOrder.notes">
+                        {{constants.DEFAULT_NO_VALUE_STRING}}
+                      </span>
+                    </div>
+                  </td>
+
+                  <td [attr.data-label]="'MODALITY' | translate">
+                    <div>
+                      <span *ngIf="chargeOrder.modality">
+                        <span class="cell-clamp" [matTooltip]="chargeOrder.modality" matTooltipClass="cisvia-tooltip">{{chargeOrder.modality}}</span>
+                      </span>
+                      <span *ngIf="!chargeOrder.modality">
+                        {{constants.DEFAULT_NO_VALUE_STRING}}
+                      </span>
+                    </div>
+                  </td>
+
+                  <td [attr.data-label]="'UPDATED' | translate">
+                    {{dateFormat(chargeOrder.updated, 'DD/MM/YYYY HH:mm:ss')}}
+                  </td>
+
+                  <td [attr.data-label]="'STATUS' | translate">
+                    <app-status-badge entity="chargeOrder" [status]="chargeOrder.status" [label]="mapStatus(chargeOrder.status, statuses)"></app-status-badge>
+                  </td>
+
+                  <td class="center-text" style="white-space: nowrap">
+                    <button [disabled]="!(hasPermission(constants.PERMISSION_ADMIN, user.role.permissions)
+                                      || hasPermission(constants.PERMISSION_HISTORY_CHARGE_ORDERS_VIEW, user.role.permissions))"
+                            class="btn" style="margin-bottom: 0px;margin-right: 0px;padding: 4px;padding-right: 0px"
+                            matTooltip="{{'VIEW' | translate}}" [attr.aria-label]="'VIEW' | translate" (click)="view(chargeOrder.id)"><i
+                      class="far fa-eye" aria-hidden="true"></i></button>
+                    <button [disabled]="!chargeOrder.historified
+                                      || !(hasPermission(constants.PERMISSION_ADMIN, user.role.permissions)
+                                      || hasPermission(constants.PERMISSION_HISTORY_CHARGE_ORDERS_UNHISTORY, user.role.permissions))"
+                            class="btn" style="margin-bottom: 0px;margin-right: 0px;padding: 4px"
+                            matTooltip="{{'DEHISTORY' | translate}}" [attr.aria-label]="'DEHISTORY' | translate"
+                            (click)="beforeDehistorize(chargeOrder.id, chargeOrder.fid)"><i class="fas fa-outdent" aria-hidden="true"></i>
+                    </button>
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </ng-container>
+
+          <ng-container *ngIf="!loading && dataSource.filteredData.length === 0">
+            <p>{{'NODATA' | translate}}</p>
+          </ng-container>
+          <ng-container *ngIf="loading">
+            <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

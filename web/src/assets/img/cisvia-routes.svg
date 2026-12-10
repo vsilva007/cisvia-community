@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1100" viewBox="0 0 1400 1100" fill="none">
+  <defs>
+    <linearGradient id="land" x2="1400" y2="1100" gradientUnits="userSpaceOnUse"><stop stop-color="#0c343b"/><stop offset="1" stop-color="#096b62"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#74d6ba" stop-opacity=".24"/><stop offset="1" stop-color="#74d6ba" stop-opacity="0"/></radialGradient>
+  </defs>
+  <path fill="url(#land)" d="M0 0h1400v1100H0z"/>
+  <circle cx="1100" cy="700" r="620" fill="url(#glow)"/>
+  <g stroke="#96c9b8" stroke-opacity=".1" stroke-width="2">
+    <path d="M-100 640C220 290 510 930 830 460S1260 110 1560 320"/>
+    <path d="M-100 690C220 340 510 980 830 510S1260 160 1560 370"/>
+    <path d="M-100 740C220 390 510 1030 830 560S1260 210 1560 420"/>
+    <path d="M-100 790C220 440 510 1080 830 610S1260 260 1560 470"/>
+    <path d="M-100 840C220 490 510 1130 830 660S1260 310 1560 520"/>
+    <path d="M-100 890C220 540 510 1180 830 710S1260 360 1560 570"/>
+    <path d="M-100 940C220 590 510 1230 830 760S1260 410 1560 620"/>
+    <path d="M-100 990C220 640 510 1280 830 810S1260 460 1560 670"/>
+  </g>
+  <path d="M270 1050V870q0-60 60-60h290q60 0 60-60V620q0-60 60-60h330q60 0 60-60V120" stroke="#85d9bf" stroke-opacity=".12" stroke-width="38"/>
+  <path d="M270 1050V870q0-60 60-60h290q60 0 60-60V620q0-60 60-60h330q60 0 60-60V120" stroke="#a6ead3" stroke-opacity=".45" stroke-width="2" stroke-dasharray="5 12"/>
+  <g fill="#b9f2dc" stroke="#326f68" stroke-width="10"><circle cx="270" cy="950" r="12"/><circle cx="680" cy="680" r="12"/><circle cx="1130" cy="260" r="12"/></g>
+</svg>

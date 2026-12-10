@@ -1,0 +1,301 @@
+<div class="row">
+  <div class="col-md-12 col-sm-12 col-xs-12">
+    <div class="x_panel" style="overflow: hidden">
+      <div class="x_title">
+        <page-header title="{{ 'REPORT_DOWNLOAD' | translate}}" icon="fas fa-chart-area"
+                     [actionButtons]="[
+                     {label: 'SUMMARY' | translate, icon: 'fas fa-stream', route: '/reports/summary', enabled: hasPermission(constants.PERMISSION_REPORTS_HOME, user.role.permissions)},
+                     {label: 'PDF' | translate, icon: 'fas fa-file-pdf', action: 'pdf', enabled: hasPermission(constants.PERMISSION_REPORTS_HOME, user.role.permissions)},
+                     {label: 'EXPORT' | translate, icon: 'fas fa-file-export', action: 'export', enabled: hasPermission(constants.PERMISSION_REPORTS_HOME, user.role.permissions)},
+                     {label: 'VIEW_MULTI_ON_MAP' | translate, icon: 'fas fa-map-marked-alt', action: 'view', enabled: this.selection.selected.length > 0 && (hasPermission(constants.PERMISSION_REPORTS_HOME, user.role.permissions))},
+                     {label: 'REFRESH' | translate, icon: 'fas fa-sync', action: 'refresh', enabled: true}]"
+                     (onAction)="doMenuAction($event)">
+        </page-header>
+        <ul class="nav navbar-right panel_toolbox"></ul>
+        <div class="clearfix"></div>
+      </div>
+      <div class="x_content">
+        <div class="mat-elevation-z8">
+
+          <!--<google-chart id="chart_div" [data]="pieChart"></google-chart>-->
+
+          <div class="row" *ngIf="!loading">
+            <div class="col-md-12 col-sm-12 col-xs-12 col-md-offset-10" style="height: 10em">
+              <circle-progress
+                [percent]="stats.percent"
+                [radius]="48"
+                [outerStrokeWidth]="16"
+                [innerStrokeWidth]="8"
+                [outerStrokeColor]="evaluateOuterStrokeColor(stats.percent)"
+                [innerStrokeColor]="evaluateInnerStrokeColor(stats.percent)"
+                [animation]="true"
+                [animationDuration]="300"
+                [subtitle]="'Fiabilidad'"
+                style="margin-left: 3em">
+              </circle-progress>
+            </div>
+          </div>
+
+          <mat-expansion-panel *ngIf="!loading"
+                               (opened)="expansionPanelOpen()"
+                               (closed)="expansionPanelClose()"
+                               [expanded]="expansionPanelOpened">
+            <mat-expansion-panel-header>
+              <span><i class="fas fa-search" aria-hidden="true"></i> {{'FILTER' | translate}}</span>
+            </mat-expansion-panel-header>
+            <div style="margin-top: 1em">
+
+              <div data-parsley-validate class="form-inline form-label-left" style="margin: 0em 1.2em">
+                <form [formGroup]="form">
+                  <div class="form-group" style="margin-top: 1em">
+                    <label class="control-label col-md-6 col-sm-6 col-xs-12" style="margin-top: 1em"
+                           for="vehicle">{{'SELECT_VEHICLE' | translate}}
+                    </label>
+                    <div class="col-md-6 col-sm-6 col-xs-12">
+                      <ng-select
+                        id="vehicle"
+                        [items]="vehicles"
+                        [(ngModel)]="selectedVehicles"
+                        [multiple]="true"
+                        bindLabel="matricula"
+                        bindValue="matricula"
+                        [closeOnSelect]="false"
+                        formControlName="vehicle"
+                        (click)="revalidateField('vehicle')"
+                        style="max-width: 12em; min-width: 12em; margin-top: -1.3em">
+                        <ng-template ng-header-tmp>
+                          <button (click)="selectAll()"
+                                  class="btn btn-sm btn-secondary">{{'SELECT_ALL' | translate}}</button>
+                          <button (click)="unselectAll()"
+                                  class="btn btn-sm btn-secondary">{{'UNSELECT_ALL' | translate}}</button>
+                        </ng-template>
+                        <ng-template ng-option-tmp let-item="item" let-index="index">
+                          {{item.matricula}}
+                        </ng-template>
+                        <ng-template ng-multi-label-tmp let-items="items" let-clear="clear">
+                          <div class="ng-value" *ngFor="let item of (items ? items.slice(0,1): [])">
+                            <span class="ng-value-label">{{item.matricula}}</span>
+                          </div>
+                          <div class="ng-value" *ngIf="items.length > 1">
+                            <span class="ng-value-label">{{items.length - 1}} {{'MORE' | translate}}...</span>
+                          </div>
+                        </ng-template>
+                      </ng-select>
+                      <span class="help-error-block" [hidden]="!errors.vehicle.error">{{errors.vehicle.errorTag | translate}}</span>
+                    </div>
+                  </div>
+
+                  <div class="form-group" style="margin-top: 1em; margin-left: 2em">
+                    <label class="control-label col-md-3 col-sm-3 col-xs-12" style="margin-top: 1em"
+                           for="data">{{'DATE' | translate}}
+                    </label>
+                    <div class="col-md-9 col-sm-9 col-xs-12">
+                      <mat-form-field style="width: 100%;">
+                        <input matInput #owlDate id="data" [owlDateTime]="dt" [owlDateTimeTrigger]="dt"
+                               [selectMode]="'range'"
+                               formControlName="data" placeholder="{{'DATE' | translate}}" autocomplete="off"
+                               (click)="revalidateField('data')"/>
+                        <span matTextSuffix><i class="fas fa-calendar-alt" aria-hidden="true"></i></span>
+                      </mat-form-field>
+                      <owl-date-time #dt [pickerType]="'calendar'" [pickerMode]="'dialog'"
+                                     [firstDayOfWeek]="1"></owl-date-time>
+                      <span class="help-error-block" [hidden]="!errors.data.error">{{errors.data.errorTag | translate}}</span>
+                    </div>
+                  </div>
+
+                  <div class="form-group" style="margin-top: 1em; margin-left: 2em">
+                    <div class="col-md-12 col-sm-12 col-xs-12 col-md-offset-6">
+                      <button type="button" class="btn btn-success submit"
+                              (click)="submitForm()">{{'LOAD' | translate}}</button>
+                    </div>
+                  </div>
+                  <div class="form-group" style="margin-top: 1em">
+                    <div class="col-md-12 col-sm-12 col-xs-12 col-md-offset-3">
+                      <button type="button" class="btn btn-default submit"
+                              (click)="resetForm()">{{'RESET' | translate}}</button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+
+              <div style="margin: 2em 2em;">
+                <span>{{'FILTER_BYSTATUS' | translate}}:  </span>
+                <span *ngFor="let status of statuses" style="margin: 0em .5em; cursor: pointer"
+                      (click)="setFilterStatus(mapStatusBadgeString(translate,status.id, statuses))"
+                      [class]="mapStatusBadgeColor(status.id, statuses)">{{mapStatusBadgeString(translate, status.id, statuses)}}
+                </span>
+              </div>
+              <div style="margin: 2em 2em;">
+                <span>{{'FILTER_BYREVIEWSTATUS' | translate}}:  </span>
+                <span *ngFor="let status of reviewStatuses" style="margin: 0em .5em; cursor: pointer"
+                      (click)="setFilterStatus(mapStatusBadgeString(translate, status.id, reviewStatuses))"
+                      [class]="mapStatusBadgeColor(status.id, reviewStatuses)">{{mapStatusBadgeString(translate, status.id, reviewStatuses)}}
+                </span>
+              </div>
+              <div class="center-text">
+                <mat-form-field style="width: 97%">
+<span matPrefix class="filter-search-icon"><i class="fas fa-search" aria-hidden="true"></i></span>
+                  <input [(ngModel)]="filterInputValue" matInput (keyup)="applyFilter($event.target.value, $event.key)"
+                         placeholder="{{'SEARCH_RECORDS' | translate}}">
+                  <app-filter-help matSuffix mode="date"></app-filter-help>
+            </mat-form-field>
+              </div>
+            </div>
+
+          </mat-expansion-panel>
+
+          <div *ngIf="!loading" style="margin: 1em 1em">
+            <label class="control-label">{{'REPORTS_FOUND_SHOW' | translate : {
+              value1: veosats.length,
+              value2: dataSource.data.length
+            } }}
+              <a style="cursor: pointer" (click)="loadAll()">{{'LOAD_ALL' | translate}}</a>
+            </label>
+          </div>
+
+          <mat-divider></mat-divider>
+
+          <ng-container *ngIf="!loading && dataSource.filteredData.length > 0">
+            <p-table #dataTable [value]="dataSource.data" [rows]="10" [paginator]="true"
+                     responsiveLayout="scroll"
+                     [pageLinks]="5" [rowsPerPageOptions]="[5,10,20]"
+            >
+              <ng-template pTemplate="header">
+                <tr>
+                  <th width="3%">
+                    <mat-checkbox (change)="$event ? masterToggle() : null"
+                                  [checked]="selection.hasValue() && isAllSelected()"
+                                  [indeterminate]="selection.hasValue() && !isAllSelected()">
+                    </mat-checkbox>
+                  </th>
+                  <th style="width: 5%" [pSortableColumn]="'matricula'">
+                    {{'LICENSE_PLATE' | translate}}
+                    <p-sortIcon [field]="'matricula'"></p-sortIcon>
+                  </th>
+                  <th style="width: 10%" [pSortableColumn]="'base'">
+                    {{'BASE' | translate}}
+                    <p-sortIcon [field]="'base'"></p-sortIcon>
+                  </th>
+                  <th style="width: 12%" [pSortableColumn]="'client'">
+                    {{'CLIENT' | translate}}
+                    <p-sortIcon [field]="'client'"></p-sortIcon>
+                  </th>
+                  <th style="width: 8%" [pSortableColumn]="'fecha'">
+                    {{'DATE' | translate}}
+                    <p-sortIcon [field]="'fecha'"></p-sortIcon>
+                  </th>
+                  <th style="width: 7%" [pSortableColumn]="'latitude'">
+                    {{'LATITUDE' | translate}}
+                    <p-sortIcon [field]="'latitude'"></p-sortIcon>
+                  </th>
+                  <th style="width: 7%" [pSortableColumn]="'longitude'">
+                    {{'LONGITUDE' | translate}}
+                    <p-sortIcon [field]="'longitude'"></p-sortIcon>
+                  </th>
+                  <th style="width: 12%" [pSortableColumn]="'status'">
+                    {{'UNLOAD_STATUS' | translate}}
+                    <p-sortIcon [field]="'status'"></p-sortIcon>
+                  </th>
+                  <th style="width: 7%" [pSortableColumn]="'reviewStatus'">
+                    {{'REVIEW_STATUS' | translate}}
+                    <p-sortIcon [field]="'reviewStatus'"></p-sortIcon>
+                  </th>
+                  <th style="width: 12%">
+                    <span matTooltip="{{'MORE_INFO_DETALL' | translate}}" [attr.aria-label]="'MORE_INFO_DETALL' | translate">{{'MORE_INFO' | translate}} <i
+                      class="fas fa-info-circle" aria-hidden="true"></i></span>
+                  </th>
+                  <th style="width: 5%; text-align: center">
+                    {{'ACTIONS' | translate}}
+                  </th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-element>
+                <tr>
+                  <td>
+                    <mat-checkbox (click)="$event.stopPropagation()"
+                                  (change)="$event ? selection.toggle(element) : null"
+                                  [checked]="selection.isSelected(element)">
+                    </mat-checkbox>
+                  </td>
+
+                  <td>
+                    <span>{{element.matricula}}</span>
+                  </td>
+
+                  <td>
+                    <span>{{element.base ? element.base : constants.DEFAULT_NO_VALUE_STRING}}</span>
+                    <span *ngIf="element.status === _veosat.STATUS_NODELIVERYNOTE"
+                          matTooltip="{{'BASE_CLIENT_EVALUATED' | translate}}" [attr.aria-label]="'BASE_CLIENT_EVALUATED' | translate"><i class="fas fa-info-circle" aria-hidden="true"></i></span>
+                  </td>
+
+                  <td>
+                    <span>{{element.client ? element.client : constants.DEFAULT_NO_VALUE_STRING}}</span>
+                    <span *ngIf="element.status === _veosat.STATUS_NODELIVERYNOTE"
+                          matTooltip="{{'BASE_CLIENT_EVALUATED' | translate}}" [attr.aria-label]="'BASE_CLIENT_EVALUATED' | translate"><i class="fas fa-info-circle" aria-hidden="true"></i></span>
+                  </td>
+
+                  <td>
+                    <span>{{dateFormat(element.fecha, 'DD/MM/YYYY HH:mm:ss')}}</span>
+                  </td>
+
+                  <td>
+                    <span>{{element.latitude}}</span>
+                  </td>
+
+                  <td>
+                    <span>{{element.longitude}}</span>
+                  </td>
+
+                  <td>
+                    <span
+                      [class]="mapStatusBadgeColor(element.status, statuses)">{{mapStatusBadgeString(translate, element.status, statuses)}}</span>
+                  </td>
+
+                  <td (dblclick)="goLiveEditModeForStatus(element)">
+                    <span *ngIf="!element.editReviewStatus"
+                          [class]="mapStatusBadgeColor(element.reviewStatus, reviewStatuses)">{{mapStatusBadgeString(translate, element.reviewStatus, reviewStatuses)}}</span>
+
+                    <mat-form-field *ngIf="element.editReviewStatus" style="width: 80%;" floatLabel="auto">
+                      <mat-select id="veosat_{{element.id}}" placeholder="{{'REVIEW_STATUS' | translate}}"
+                                  (valueChange)="elementStatusChanges(element, $event)">
+                        <mat-option value="cancel">{{constants.DEFAULT_NO_VALUE_STRING}}</mat-option>
+                        <mat-option *ngFor="let status of reviewStatuses" value="{{status.id}}">
+                          <span
+                            [class]="mapStatusBadgeColor(status.id, reviewStatuses)">{{mapStatusBadgeString(translate, status.id, reviewStatuses)}}</span>
+                        </mat-option>
+                      </mat-select>
+                    </mat-form-field>
+                  </td>
+
+                  <td>
+                    <span [ngStyle]="evaluateAdditionalInfoColor(element)">
+                      {{evaluateAdditionalInfo(element)}}
+                    </span>
+                  </td>
+
+                  <td class="center-text">
+                    <button [disabled]="!(hasPermission(constants.PERMISSION_REPORTS_HOME, user.role.permissions))"
+                            class="btn" style="margin-bottom: 0px;margin-right: 0px"
+                            [matTooltip]="'VIEW_ON_MAP' | translate" (click)="view(element)"><i
+                      class="fas fa-map-marked-alt" aria-hidden="true"></i></button>
+                    <!--                    <button [disabled]="element.status != _veosat.STATUS_ERROR ||-->
+                    <!--                                    !(hasPermission(constants.PERMISSION_REPORTS_HOME, user.role.permissions))"-->
+                    <!--                            class="btn" style="margin-bottom: 0px;margin-right: 0px" [matTooltip]="'NEAR_CLIENTS' | translate" (click)="showNearClients(element)"><i class="fas fa-users" aria-hidden="true"></i></button>-->
+                  </td>
+
+                </tr>
+              </ng-template>
+            </p-table>
+
+          </ng-container>
+          <ng-container *ngIf="!loading && dataSource.filteredData.length === 0">
+            <p>{{'NODATA' | translate}}</p>
+          </ng-container>
+          <ng-container *ngIf="loading">
+            <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

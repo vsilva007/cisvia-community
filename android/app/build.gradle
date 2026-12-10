@@ -1,0 +1,83 @@
+plugins { id 'com.android.application' }
+
+def apiUrl = providers.gradleProperty('cisviaApiUrl')
+    .orElse(providers.environmentVariable('CISVIA_API_URL')).orElse('http://10.0.2.2:8080/backend/').get()
+def releaseCode = providers.environmentVariable('CISVIA_VERSION_CODE').orElse('10000').get()
+def releaseName = providers.environmentVariable('CISVIA_VERSION_NAME').orElse('1.0.0').get()
+def signing = ['CISVIA_KEYSTORE_PATH', 'CISVIA_KEYSTORE_PASSWORD', 'CISVIA_KEY_ALIAS', 'CISVIA_KEY_PASSWORD']
+    .collectEntries { name -> [(name): providers.environmentVariable(name).orNull] }
+def hasSigning = signing.values().every { it != null && !it.trim().isEmpty() }
+if (!(releaseCode ==~ /[1-9][0-9]{0,9}/) || releaseCode.toLong() > 2100000000) {
+    throw new GradleException('CISVIA_VERSION_CODE must be an integer between 1 and 2100000000.')
+}
+if (!(apiUrl ==~ /https?:\/\/[A-Za-z0-9.\-:\[\]]+\/(?:backend\/)?/)) {
+    throw new GradleException('cisviaApiUrl must be an HTTP(S) URL ending in / or /backend/.')
+}
+android {
+    namespace 'dev.smartstudio.cisvia'
+    compileSdk 36
+    buildToolsVersion '35.0.0'
+    defaultConfig {
+        applicationId 'dev.smartstudio.cisvia'
+        minSdk 24
+        targetSdk 36
+        versionCode releaseCode.toInteger()
+        versionName releaseName
+        buildConfigField 'String', 'API_BASE_URL', '"' + apiUrl + '"'
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+    }
+    buildFeatures { buildConfig true }
+    signingConfigs {
+        release {
+            if (hasSigning) {
+                storeFile file(signing.CISVIA_KEYSTORE_PATH)
+                storePassword signing.CISVIA_KEYSTORE_PASSWORD
+                keyAlias signing.CISVIA_KEY_ALIAS
+                keyPassword signing.CISVIA_KEY_PASSWORD
+            }
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    testOptions { unitTests.includeAndroidResources = true }
+}
+tasks.configureEach {
+    if (name == 'preReleaseBuild') {
+        doFirst {
+            if (!apiUrl.startsWith('https://')) {
+                throw new GradleException('Release requires -PcisviaApiUrl=https://YOUR-SERVER/ and a valid TLS certificate.')
+            }
+            if (!hasSigning) {
+                throw new GradleException('Release requires the four CISVIA_KEY* signing variables.')
+            }
+        }
+    }
+}
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.1'
+    implementation 'com.google.android.material:material:1.12.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.2.1'
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
+    implementation 'androidx.viewpager:viewpager:1.0.0'
+    implementation 'com.squareup.retrofit2:retrofit:2.11.0'
+    implementation 'com.squareup.retrofit2:converter-gson:2.11.0'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'com.google.code.gson:gson:2.11.0'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
+    testImplementation 'com.squareup.okhttp3:mockwebserver:4.12.0'
+    androidTestImplementation 'com.squareup.okhttp3:mockwebserver:4.12.0'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test:rules:1.6.1'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.6.1'
+}

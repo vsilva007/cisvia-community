@@ -1,0 +1,26 @@
+<?xml version='1.0' encoding='utf-8'?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+  <com.google.android.material.appbar.MaterialToolbar android:id="@+id/toolbar" android:layout_width="match_parent" android:layout_height="?attr/actionBarSize" android:background="@color/windowBackground" app:title="@string/job_detail" app:titleTextColor="@color/cisviaInk" app:navigationIcon="@drawable/cisvia_back" app:navigationContentDescription="@string/back" />
+  <androidx.core.widget.NestedScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:fillViewport="false">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+      <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:fillViewport="true" android:scrollbars="horizontal">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/workId" android:textAppearance="@style/CisviaTitle" android:textSize="18sp" android:singleLine="true" android:textIsSelectable="true" />
+      </HorizontalScrollView>
+      <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/workStatus" android:textAppearance="@style/CisviaBody" android:layout_marginTop="8dp" />
+      <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/planningTasks" android:textAppearance="@style/CisviaLabel" />
+      <com.google.android.material.button.MaterialButton android:id="@+id/show_order_details" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/show_order_details" style="@style/Widget.MaterialComponents.Button.TextButton" />
+      <com.google.android.material.button.MaterialButton android:id="@+id/accept_pending" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/accept" />
+      <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:id="@+id/accept_progress" android:gravity="center" android:padding="16dp" android:visibility="gone" android:accessibilityLiveRegion="polite">
+        <ProgressBar android:layout_width="40dp" android:layout_height="40dp" android:layout_gravity="center_horizontal" android:indeterminateTint="@color/colorPrimary" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/saving" android:textAppearance="@style/CisviaLabel" android:gravity="center" android:layout_marginTop="12dp" />
+      </LinearLayout>
+      <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/detail_error" android:text="@string/error_display_planning_details" android:textAppearance="@style/CisviaBody" android:visibility="gone" android:accessibilityLiveRegion="polite" />
+      <com.google.android.material.button.MaterialButton android:id="@+id/retry_button" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/retry" android:visibility="gone" />
+    </LinearLayout>
+  </androidx.core.widget.NestedScrollView>
+  <androidx.viewpager.widget.ViewPager android:id="@+id/vpPager" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:minHeight="200dp" />
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingHorizontal="16dp" android:id="@+id/task_navigation">
+    <com.google.android.material.button.MaterialButton android:id="@+id/previous_task" android:layout_width="0dp" android:layout_height="wrap_content" android:text="@string/previous" android:layout_weight="1" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/next_task" android:layout_width="0dp" android:layout_height="wrap_content" android:text="@string/next" android:layout_weight="1" android:layout_marginStart="12dp" />
+  </LinearLayout>
+</LinearLayout>

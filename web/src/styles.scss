@@ -1,0 +1,15 @@
+@use '@danielmoncada/angular-datetime-picker/assets/style/picker.min.css';
+@use 'style/initial';
+@use '../node_modules/angular-calendar/css/angular-calendar.css';
+@use '../node_modules/hover.css/css/hover-min.css';
+@use '@fortawesome/fontawesome-free/css/all.min.css';
+@use '@fortawesome/fontawesome-free/css/v4-shims.min.css';
+@use 'style/cisvia';
+@use 'style/cisvia-navigation';
+@use 'style/cisvia-polish';
+@use 'style/cisvia-workspace';
+
+@use 'style/cisvia-sidebar';
+@use 'style/cisvia-mobile';
+
+.toast-container { pointer-events: all !important; }

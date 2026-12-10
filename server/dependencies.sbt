@@ -1,0 +1,16 @@
+libraryDependencies ~= (_.filterNot(module => Set("play-java-forms", "play-java-forms_2.12", "h2").contains(module.name)))
+excludeDependencies += "com.typesafe.play" % "play-java-forms_2.12"
+excludeDependencies += "com.h2database" % "h2"
+excludeDependencies += "javax.transaction" % "jta"
+libraryDependencies += "org.apache.geronimo.specs" % "geronimo-jta_1.1_spec" % "1.1.1"
+
+dependencyOverrides += "ch.qos.logback" % "logback-classic" % "1.2.13"
+dependencyOverrides += "ch.qos.logback" % "logback-core" % "1.2.13"
+dependencyOverrides += "com.fasterxml.jackson.core" % "jackson-annotations" % "2.23"
+dependencyOverrides += "com.fasterxml.jackson.core" % "jackson-core" % "2.23.0"
+dependencyOverrides += "com.fasterxml.jackson.core" % "jackson-databind" % "2.23.0"
+dependencyOverrides += "com.fasterxml.jackson.datatype" % "jackson-datatype-jdk8" % "2.23.0"
+dependencyOverrides += "com.fasterxml.jackson.datatype" % "jackson-datatype-jsr310" % "2.23.0"
+dependencyOverrides += "org.postgresql" % "postgresql" % "42.7.15"
+dependencyOverrides += "org.apache.commons" % "commons-lang3" % "3.22.0"
+dependencyOverrides += "com.google.guava" % "guava" % "33.8.0-jre"

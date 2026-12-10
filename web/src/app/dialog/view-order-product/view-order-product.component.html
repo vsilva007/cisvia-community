@@ -1,0 +1,94 @@
+<div class="row">
+  <div class="col-md-12 col-sm-12 col-xs-12">
+    <div class="x_panel">
+      <div class="x_content">
+        <div class="form-horizontal form-label-left">
+
+          <ng-container *ngIf="!loading">
+            <p-table #dataTable [value]="products"
+                     responsiveLayout="scroll">
+              <ng-template pTemplate="header">
+                <tr>
+                  <th>{{'PRODUCT' | translate}}</th>
+                  <th>{{'QUANTITY' | translate}}</th>
+                  <th>{{'PRICE' | translate}}</th>
+                  <th>{{'QUANTITY_LOAD' | translate}}</th>
+                  <th>{{'QUANTITY_CONFIRMED' | translate}}</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-chargeOrderProduct>
+                <tr>
+                  <td>
+                    {{chargeOrderProduct.product.name}}
+                  </td>
+
+                  <td>
+                    {{chargeOrderProduct.quantity}} L
+                  </td>
+
+                  <td>
+                    <mat-form-field style="width: 100%;margin-top: .8em" floatLabel="auto">
+                      <input matInput id="c_price" type="number" maxlength="40" placeholder="{{'PRICE' | translate}}"
+                             [(ngModel)]="prices[findProductIndex(chargeOrderProduct)]"
+                             (change)="pricesChange(chargeOrderProduct, $event)"/>
+                      <span matTextPrefix>€/m3&nbsp;</span>
+                    </mat-form-field>
+                  </td>
+
+                  <td>
+                    <span *ngIf="chargeOrderProduct.loadedQuantity !== -1">{{chargeOrderProduct.loadedQuantity}}
+                      L</span>
+                    <span *ngIf="chargeOrderProduct.loadedQuantity === -1">?</span>
+                  </td>
+
+                  <td>
+                    <span *ngIf="chargeOrderProduct.confirmedQuantity !== -1">{{chargeOrderProduct.confirmedQuantity}}
+                      L</span>
+                    <span *ngIf="chargeOrderProduct.confirmedQuantity === -1">?</span>
+                  </td>
+
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="summary">
+                <div class="center-text col-md-12 col-sm-12 col-xs-12" style="padding: 0px">
+                  <div class="text-left col-md-2 col-sm-2 col-xs-2" style="padding:0px; margin-top: 1em">
+                    <b>{{'TOTAL' | translate | uppercase}}</b>
+                  </div>
+                  <div class="col-md-2 col-sm-2 col-xs-2" style="margin-left: 1.5em">
+                    <mat-form-field style="width: 100%" floatLabel="auto">
+                      <input matInput id="c_total" type="number" maxlength="40" placeholder="{{'TOTAL' | translate}}"
+                             disabled [(ngModel)]="totalQuantity"/>
+                      <span matTextPrefix>L&nbsp;</span>
+                    </mat-form-field>
+                  </div>
+                  <div class="col-md-2 col-sm-2 col-xs-2" style="margin-left: 3em">
+                    <mat-form-field style="width: 100%" floatLabel="auto">
+                      <input matInput id="c_total_price" type="number" maxlength="40"
+                             disabled [(ngModel)]="totalPrice"/>
+                      <span matTextPrefix>€/m3&nbsp;</span>
+                    </mat-form-field>
+                  </div>
+                </div>
+              </ng-template>
+            </p-table>
+          </ng-container>
+
+          <ng-container *ngIf="loading">
+            <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+          </ng-container>
+
+          <div class="form-group" style="margin-top: 2em">
+            <div class="center-text col-md-12 col-sm-12 col-xs-12">
+              <button type="button" class="btn btn-primary submit"
+                      (click)="confirmForm()">{{'CONFIRM' | translate}}</button>
+              <button type="button" class="btn btn-default submit"
+                      (click)="resetForm()">{{'RESET' | translate}}</button>
+              <button type="button" class="btn btn-default submit" (click)="cancel()">{{'CANCEL' | translate}}</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

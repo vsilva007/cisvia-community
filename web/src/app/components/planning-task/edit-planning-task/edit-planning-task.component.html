@@ -1,0 +1,15 @@
+<div class="x_panel" *ngIf="task">
+  <page-header [title]="('EDIT' | translate) + ' · ' + task.fid" icon="fas fa-tasks"></page-header>
+  <form #form="ngForm" (ngSubmit)="save()" class="task-edit-form">
+    <label for="task-quantity">{{'QUANTITY' | translate}}</label>
+    <input id="task-quantity" class="form-control" type="number" name="quantity" [(ngModel)]="task.quantity" min="0" required>
+    <label for="task-address">{{'ADDRESS' | translate}}</label>
+    <input id="task-address" class="form-control" name="address" [(ngModel)]="task.address" maxlength="255">
+    <label for="task-priority">{{'PRIORITY' | translate}}</label>
+    <input id="task-priority" class="form-control" type="number" name="priority" [(ngModel)]="task.priority" min="0" required>
+    <div class="entity-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="form.invalid || saving || !demo.canEdit(task.id)">{{'SAVE' | translate}}</button>
+      <button type="button" class="btn btn-default" (click)="back()">{{'CANCEL' | translate}}</button>
+    </div>
+  </form>
+</div>

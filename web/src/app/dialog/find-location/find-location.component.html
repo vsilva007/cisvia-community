@@ -1,0 +1,24 @@
+<div class="location-picker">
+  <h2>{{'FIND_LOCATION' | translate}}</h2>
+  <mat-progress-bar *ngIf="loading" mode="indeterminate"></mat-progress-bar>
+  <p *ngIf="!loading && !keys.bing && !keys.google" role="status">{{'MAP_NOT_CONFIGURED' | translate}}</p>
+  <p *ngIf="mapError" role="alert">{{mapErrorKey | translate}}</p>
+  <div class="map-providers" role="group" [attr.aria-label]="'FIND_LOCATION' | translate">
+    <button class="btn" [class.btn-primary]="selectedIndex === 0" [disabled]="!keys.bing || loading" [attr.aria-pressed]="selectedIndex === 0" (click)="selectProvider(0)">Bing Maps</button>
+    <button class="btn" [class.btn-primary]="selectedIndex === 1" [disabled]="!keys.google || loading" [attr.aria-pressed]="selectedIndex === 1" (click)="selectProvider(1)">Google Maps</button>
+  </div>
+  <div id="location-search" class="location-search">
+    <div id="location-search-bing" [hidden]="selectedIndex !== 0"><mat-form-field><mat-label>{{'LOCATION_TO_FIND' | translate}}</mat-label><input matInput id="location-query-bing" [(ngModel)]="query" (keyup.enter)="search()" [disabled]="loading || !keys.bing" autocomplete="off"></mat-form-field></div>
+    <mat-form-field [hidden]="selectedIndex !== 1"><mat-label>{{'LOCATION_TO_FIND' | translate}}</mat-label><input matInput id="location-query" [(ngModel)]="query" (keyup.enter)="search()" [disabled]="loading || !keys.google" autocomplete="off"></mat-form-field>
+    <button class="btn btn-primary" (click)="search()" [disabled]="loading || !query.trim() || (!keys.bing && !keys.google) || (selectedIndex === 1 && quotaReached)">{{'SEARCH' | translate}}</button>
+  </div>
+  <div #bingMap class="location-map" [hidden]="selectedIndex !== 0 || !keys.bing"></div>
+  <div #googleMap class="location-map" [hidden]="selectedIndex !== 1 || !keys.google" [attr.aria-label]="'GOOGLE_MAP' | translate"></div>
+  <p *ngIf="selectedIndex === 1 && quota?.enabled" class="map-quota" role="status">{{'MAP_QUOTA_USAGE' | translate:{used: quota.requests, limit: quota.limit} }}</p>
+  <p>{{address}}</p>
+  <div class="location-coordinates">
+    <mat-form-field><mat-label>{{'LATITUDE' | translate}}</mat-label><input matInput type="number" [(ngModel)]="latitude" (change)="choose(latitude, longitude)" [disabled]="loading || (!keys.bing && !keys.google)"></mat-form-field>
+    <mat-form-field><mat-label>{{'LONGITUDE' | translate}}</mat-label><input matInput type="number" [(ngModel)]="longitude" (change)="choose(latitude, longitude)" [disabled]="loading || (!keys.bing && !keys.google)"></mat-form-field>
+  </div>
+  <div class="location-actions"><button class="btn btn-default" mat-dialog-close>{{'CANCEL' | translate}}</button><button class="btn btn-primary" [disabled]="!valid" (click)="confirm()">{{'CONFIRM' | translate}}</button></div>
+</div>

@@ -1,0 +1,19 @@
+@import "../add-base/add-base.component.css";
+
+::ng-deep .mat-list-item-content {
+  padding: 0 !important;
+}
+
+.user-panel {
+  height: 300px;
+  overflow-y: scroll;
+}
+
+.location-panel {
+  height: 300px;
+  overflow-y: scroll;
+}
+
+.base-related-link { display: block; width: 100%; padding: 10px 12px; border: 0; background: transparent; color: #087f75; text-align: left; white-space: normal; overflow-wrap: anywhere; line-height: 1.5; }
+.base-related-link:hover, .base-related-link:focus-visible { background: #f3f5f7; text-decoration: underline; }
+.cisvia-list-row { height: auto; min-height: 42px; }

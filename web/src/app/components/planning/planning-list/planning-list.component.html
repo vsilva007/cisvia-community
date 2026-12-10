@@ -1,0 +1,223 @@
+<div class="row">
+  <div class="col-md-12 col-sm-12 col-xs-12">
+    <div class="x_panel">
+      <div class="x_title">
+        <page-header title="{{ 'WORK_ORDERS' | translate}}" icon="fas fa-calendar-alt"
+                     [actionButtons]="[
+                      {label: 'SEND' | translate, icon: 'fas fa-share-square', action: 'send', enabled: this.selection.selected.length > 0 && (hasPermission(constants.PERMISSION_ADMIN, user.role.permissions) || hasPermission(constants.PERMISSION_PLANNINGS_SEND, user.role.permissions))},
+                      {label: 'REMOVE' | translate, icon: 'fas fa-trash-alt', action: 'remove', enabled: this.selection.selected.length > 0 && (hasPermission(constants.PERMISSION_ADMIN, user.role.permissions) || hasPermission(constants.PERMISSION_PLANNINGS_DELETE, user.role.permissions))},
+                      {label: 'REFRESH' | translate, icon: 'fas fa-sync', action: 'refresh', enabled: true},
+                      {label: 'EXPORT' | translate, icon: 'fas fa-file-export', action: 'export', enabled: hasPermission(constants.PERMISSION_ADMIN, user.role.permissions) || hasPermission(constants.PERMISSION_PLANNINGS_EXPORT, user.role.permissions)}
+                     ]"
+                     (onAction)="doMenuAction($event)">
+        <app-status-summary *ngIf="!loading" entity="planning" [items]="filteredPlannings" [statuses]="statuses"></app-status-summary>
+        </page-header>
+        <ul class="nav navbar-right panel_toolbox"></ul>
+        <div class="clearfix"></div>
+      </div>
+      <div class="x_content">
+        <div class="mat-elevation-z8">
+
+          <div data-parsley-validate class="form-horizontal form-label-left col-md-12 col-sm-12 col-xs-12"
+               style="margin-top: 1em; margin-bottom: 1em">
+            <form [formGroup]="form">
+              <div class="control-label col-md-4 col-sm-4 col-xs-12" style="margin-top: .5em">
+                {{'DATE_HISTORY' | translate}}
+              </div>
+              <div class="col-md-3 col-sm-3 col-xs-12">
+                <mat-form-field style="width: 100%;">
+                  <input matInput id="date" [owlDateTime]="dt" [owlDateTimeTrigger]="dt" [selectMode]="'range'" #owlDate
+                         formControlName="date" placeholder="{{'DATE' | translate}}" autocomplete="off"
+                         (click)="revalidateField('date')"/>
+                  <span matTextSuffix><i class="fas fa-calendar-alt" aria-hidden="true"></i></span>
+                </mat-form-field>
+                <owl-date-time #dt [pickerMode]="'dialog'" [pickerType]="'calendar'"
+                               [firstDayOfWeek]="1"></owl-date-time>
+                <span class="help-error-block" [hidden]="!errors.date.error">{{errors.date.errorTag | translate}}</span>
+              </div>
+              <div class="col-md-4 col-sm-4 col-xs-12" style="margin-top: .5em">
+                <a (click)="confirm()" class="btn btn-primary"><i class="fas fa-check" aria-hidden="true"></i> {{'CONFIRM' | translate}}
+                </a>
+                <a (click)="resetForm()" class="btn btn-default"><i class="fas fa-ban" aria-hidden="true"></i> {{'RESET' | translate}}</a>
+              </div>
+            </form>
+          </div>
+
+          <mat-form-field style="width: 100%; margin-top: 1em">
+<span matPrefix class="filter-search-icon"><i class="fas fa-search" aria-hidden="true"></i></span>
+            <input matInput [value]="filteredPlannings_last" (keyup)="applyFilter($event.target.value, $event.key)"
+                   placeholder="{{'SEARCH_PLANNINGS' | translate}}">
+            <app-filter-help matSuffix mode="date"></app-filter-help>
+            </mat-form-field>
+          <ng-container *ngIf="!loading &&  dataSource.filteredData.length > 0">
+
+            <p-table styleClass="orders-table operational-cards" #dataTable [value]="dataSource.data" [rows]="10" [paginator]="true"
+                     responsiveLayout="scroll"
+                     [pageLinks]="5" [rowsPerPageOptions]="[5,10,20]"
+                     [totalRecords]="totalRecords" [lazy]="true" (onLazyLoad)="loadLazy($event)">
+              <ng-template pTemplate="header">
+                <tr>
+                  <th width="3%">
+                    <mat-checkbox (change)="$event ? masterToggle() : null"
+                                  [checked]="selection.hasValue() && isAllSelected()"
+                                  [indeterminate]="selection.hasValue() && !isAllSelected()">
+                    </mat-checkbox>
+                  </th>
+                  <th style="width: 7%">ID</th>
+                  <th style="width: 7%">{{'DRIVER' | translate}}</th>
+                  <th style="width: 8%">{{'ORDER' | translate}}</th>
+                  <th style="width: 8%">{{'CHARGE_ORDERS' | translate}}</th>
+                  <th style="width: 7%">{{'TERMINALS' | translate}}</th>
+                  <th style="width: 15%">{{'CLIENTS' | translate}}</th>
+                  <th style="width: 12%">{{'NOTES' | translate}}</th>
+                  <th style="width: 5%">{{'DATE_START' | translate}}</th>
+                  <th style="width: 5%">{{'DATE_END' | translate}}</th>
+                  <th style="width: 5%" class="text-center" pSortableColumn="priority">{{'PRIORITY' | translate}}</th>
+                  <th style="width: 4%">{{'TASKS' | translate}}</th>
+                  <th style="width: 6%">{{'STATUS' | translate}}</th>
+                  <th style="width: 6%; text-align: center">{{'ACTIONS' | translate}}</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-planning>
+                <tr>
+                  <td>
+                    <mat-checkbox (click)="$event.stopPropagation()"
+                                  (change)="$event ? selection.toggle(planning) : null"
+                                  [checked]="selection.isSelected(planning)">
+                    </mat-checkbox>
+                  </td>
+
+                  <td class="entity-fid">
+                    <span class="entity-fid" [matTooltip]="planning.fid">{{planning.fid}}</span>
+                  </td>
+
+                  <td [attr.data-label]="'DRIVER' | translate">
+                    <a
+                      routerLink="/users/{{planning.user.id}}/view">{{planning.user.name + ' ' + planning.user.surname}}</a>
+                  </td>
+
+                  <td [attr.data-label]="'ORDER' | translate">
+                    <a [matTooltip]="planning.order.fid"
+                       routerLink="/orders/{{planning.order.id}}/view">{{planning.order.fid}}</a>
+                  </td>
+
+                  <td [attr.data-label]="'CHARGE_ORDERS' | translate">
+                    <div *ngIf="planning.order.chargeOrders.length > 0">
+                      <div *ngFor="let chargeOrder of planning.order.chargeOrders">
+                        <a [matTooltip]="chargeOrder.code"
+                           routerLink="/chargeOrders/{{chargeOrder.id}}/view">{{chargeOrder.code}}</a>
+                      </div>
+                    </div>
+                    <div *ngIf="planning.order.chargeOrders.length === 0">
+                      <span>{{constants.DEFAULT_NO_VALUE_STRING}}</span>
+                    </div>
+                  </td>
+
+                  <td [attr.data-label]="'TERMINALS' | translate">
+                    <div *ngIf="planning.order.chargeOrders.length > 0">
+                      <div *ngFor="let chargeOrder of planning.order.chargeOrders">
+                        <a [matTooltip]="chargeOrder.terminal.name"
+                           routerLink="/terminals/{{chargeOrder.terminal.id}}/view">{{chargeOrder.terminal.name}}</a>
+                      </div>
+                    </div>
+                    <div *ngIf="planning.order.chargeOrders.length === 0">
+                      <span>{{constants.DEFAULT_NO_VALUE_STRING}}</span>
+                    </div>
+                  </td>
+
+                  <td [attr.data-label]="'CLIENTS' | translate">
+                    <div class="cell-clients" *ngFor="let client of planning.order.clients">
+                      <p class="p-no-margin cell-clamp" [matTooltip]="printClient(client)" matTooltipClass="cisvia-tooltip">
+                        {{printClient(client)}}
+                      </p>
+                      <p class="p-no-margin cell-clamp" [matTooltip]="formatProductOfOrder(product)" matTooltipClass="cisvia-tooltip"
+                         *ngFor="let product of client.products"><b>{{formatProductOfOrder(product)}}</b></p>
+                    </div>
+                  </td>
+
+                  <td [attr.data-label]="'NOTES' | translate">
+                    <span class="cell-clamp" *ngIf="planning.notes" [matTooltip]="planning.notes" matTooltipClass="cisvia-tooltip">{{planning.notes}}</span>
+                    <span *ngIf="!planning.notes">{{constants.DEFAULT_NO_VALUE_STRING}}</span>
+                  </td>
+
+                  <td [attr.data-label]="'DATE_START' | translate">
+                    <span *ngIf="planning.tsStart" class="cell-date"
+                          [matTooltip]="formatTimestampToDateTime(planning.tsStart)">{{formatTimestampToDateTime(planning.tsStart)}}</span>
+                  </td>
+
+                  <td [attr.data-label]="'DATE_END' | translate">
+                    <span *ngIf="planning.tsEnd" class="cell-date"
+                          [matTooltip]="formatTimestampToDateTime(planning.tsEnd)">{{formatTimestampToDateTime(planning.tsEnd)}}</span>
+                  </td>
+
+                  <td class="text-center" style="cursor: pointer" (dblclick)="demoAccess.canEdit(planning.id) && editPriority(planning)" [attr.data-label]="'PRIORITY' | translate">
+                    <span>{{planning.priority}}</span>
+                  </td>
+
+                  <td [attr.data-label]="'TASKS' | translate">
+                    <span *ngIf="planning.planningTasks" style="cursor: pointer"></span>
+                    <a *ngIf="planning.planningTasks && planning.planningTasks.length > 0" href="javascript:"
+                       class="info-number" (click)="goToPlanningTasks(planning.id)">
+                      <i class="fas fa-tasks fa-1x" aria-hidden="true"></i>
+                      <span style="position: initial" class="badge bg-green">{{planning.planningTasks.length}}</span>
+                    </a>
+                    <span
+                      *ngIf="planning.planningTasks && planning.planningTasks.length === 0">{{constants.DEFAULT_NO_VALUE_STRING}}</span>
+                  </td>
+
+                  <td [attr.data-label]="'STATUS' | translate">
+                    <app-status-badge entity="planning" [status]="planning.status" [label]="mapStatus(planning.status, statuses)"></app-status-badge>
+                  </td>
+
+                  <td class="center-text" style="white-space: nowrap">
+                    <button
+                      [disabled]="!(hasPermission(constants.PERMISSION_ADMIN, user.role.permissions) || hasPermission(constants.PERMISSION_PLANNINGS_VIEW, user.role.permissions))"
+                      class="btn" style="margin-bottom: 0px;margin-right: 0px; padding: 4px"
+                      matTooltip="{{'VIEW' | translate}}" [attr.aria-label]="'VIEW' | translate" (click)="view(planning.id)"><i class="far fa-eye" aria-hidden="true"></i>
+                    </button>
+                    <button [disabled]="!demoAccess.canEdit(planning.id) ||  !isPlanningEditable(planning, user)"
+                            class="btn" style="margin-bottom: 0px;margin-right: 0px; padding: 4px"
+                            matTooltip="{{'EDIT' | translate}}" [attr.aria-label]="'EDIT' | translate" (click)="edit(planning.id)"><i class="fas fa-edit" aria-hidden="true"></i>
+                    </button>
+                    <button [disabled]="!demoAccess.canEdit(planning.id) || !isPlanningDeletable(planning, user)"
+                            class="btn" style="margin-bottom: 0px;margin-right: 0px;padding: 4px"
+                            matTooltip="{{'REMOVE' | translate}}" [attr.aria-label]="'REMOVE' | translate" (click)="beforeRemove(planning.id, planning.fid)"><i
+                      class="fas fa-trash-alt" aria-hidden="true"></i></button>
+                    <button [disabled]="!demoAccess.canEdit(planning.id) || !isPlanningSendable(planning, user)"
+                            class="btn" style="margin-bottom: 0px;margin-right: 0px;padding: 4px"
+                            matTooltip="{{'SEND' | translate}}" [attr.aria-label]="'SEND' | translate" (click)="beforeSend(planning.id, planning.fid)"><i
+                      class="fas fa-share-square" aria-hidden="true"></i></button>
+                    <button [disabled]="!demoAccess.canEdit(planning.id) || !(planning.status === _planning.STATUS_DONE)
+                                      || !(hasPermission(constants.PERMISSION_ADMIN, user.role.permissions)
+                                      || hasPermission(constants.PERMISSION_PLANNINGS_INCIDENCE, user.role.permissions))"
+                            class="btn" style="margin-bottom: 0px;margin-right: 0px;padding: 4px"
+                            matTooltip="{{'CREATE_INCIDENCE' | translate}}" [attr.aria-label]="'CREATE_INCIDENCE' | translate"
+                            (click)="openCompletePlanningWithIncidenceDialog(planning.id, planning.fid)"><i
+                      class="fas fa-exclamation" aria-hidden="true"></i></button>
+                    <button [disabled]="!demoAccess.canEdit(planning.id) || !(planning.status === _planning.STATUS_COMPLETED
+                                      || planning.status === _planning.STATUS_DONE
+                                      || planning.status === _planning.STATUS_INCIDENCE)
+                                      || !(hasPermission(constants.PERMISSION_ADMIN, user.role.permissions)
+                                      || hasPermission(constants.PERMISSION_PLANNINGS_COMPLETE, user.role.permissions))"
+                            class="btn" style="margin-bottom: 0px;margin-right: 0px;padding: 4px"
+                            matTooltip="{{'COMPLETE' | translate}}" [attr.aria-label]="'COMPLETE' | translate"
+                            (click)="beforeComplete(planning.id, planning.fid, planning.status)"><i
+                      class="fas fa-check-square" aria-hidden="true"></i></button>
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </ng-container>
+
+          <ng-container *ngIf="!loading && dataSource.filteredData.length === 0">
+            <p>{{'NODATA' | translate}}</p>
+          </ng-container>
+
+          <ng-container *ngIf="loading">
+            <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

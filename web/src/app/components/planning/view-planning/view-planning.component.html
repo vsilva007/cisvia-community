@@ -1,0 +1,104 @@
+<div class="row">
+  <div class="col-md-12 col-sm-12 col-xs-12">
+    <div class="x_panel">
+      <div class="x_title">
+        <page-header title="{{ 'VIEW_WORK_ORDERS' | translate}}" icon="fas fa-eye"></page-header>
+        <ul class="nav navbar-right panel_toolbox"></ul>
+        <div class="clearfix"></div>
+      </div>
+      <div class="x_content">
+        <ng-container *ngIf="loading">
+          <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+        </ng-container>
+        <ng-container *ngIf="!loading">
+          <div class="form-horizontal form-label-left" style="margin-top: 1em">
+            <div class="form-group">
+              <label class="control-label col-md-3 col-sm-3 col-xs-12" for="notes">{{'USER' | translate}}
+              </label>
+              <div class="col-md-6 col-sm-6 col-xs-12">
+                <mat-form-field style="width: 100%;" floatLabel="auto">
+                  <input matInput id="user" type="text" maxlength="80" placeholder="{{'USER' | translate}}" disabled
+                         value="{{username}}"/>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="control-label col-md-3 col-sm-3 col-xs-12" for="notes">{{'ORDER' | translate}}
+              </label>
+              <div class="col-md-6 col-sm-6 col-xs-12">
+                <mat-form-field style="width: 100%;" floatLabel="auto">
+                  <a (click)="showOrder(planning.order.id)">
+                    <input matInput id="order" type="text"
+                           maxlength="40" placeholder="{{'ORDER' | translate}}" disabled
+                           value="{{planning.order.fid}}"/>
+                  </a>
+                  <span matTextSuffix (click)="showOrder(planning.order.id)" style="cursor: pointer"><span
+                    class="far fa-eye"></span></span>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="control-label col-md-3 col-sm-3 col-xs-12" for="notes">{{'NOTES' | translate}}
+              </label>
+              <div class="col-md-6 col-sm-6 col-xs-12">
+                <mat-form-field style="width: 100%;" floatLabel="auto">
+                  <textarea style="resize: none" matInput id="notes" type="text" maxlength="1024"
+                            placeholder="{{'NOTES' | translate}}" disabled
+                            value="{{(planning.notes ? planning.notes : constants.DEFAULT_NO_VALUE_STRING)}}"></textarea>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="control-label col-md-3 col-sm-3 col-xs-12" for="notes">{{'DATE_START' | translate}}
+              </label>
+              <div class="col-md-6 col-sm-6 col-xs-12">
+                <mat-form-field style="width: 100%;" floatLabel="auto">
+                  <textarea style="resize: none" matInput id="dateStart" type="number" placeholder="dateStart" disabled
+                            value="{{formatTimestampToDateTime(planning.tsStart)}}"></textarea>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="control-label col-md-3 col-sm-3 col-xs-12" for="notes">{{'DATE_END' | translate}}
+              </label>
+              <div class="col-md-6 col-sm-6 col-xs-12">
+                <mat-form-field style="width: 100%;" floatLabel="auto">
+                  <textarea style="resize: none" matInput id="dateEnd" type="number" placeholder="dateEnd" disabled
+                            value="{{formatTimestampToDateTime(planning.tsEnd)}}"></textarea>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="control-label col-md-3 col-sm-3 col-xs-12">{{'STATUS' | translate}}
+              </label>
+              <div class="col-md-6 col-sm-6 col-xs-12">
+                <span style="margin-top: .7em"
+                      [class]="mapStatusBadgeColor(planning.status, statuses)">{{mapStatus(planning.status, statuses)}}</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="control-label col-md-3 col-sm-3 col-xs-12">{{'HISTORIFIED' | translate}}
+              </label>
+              <div class="col-md-6 col-sm-6 col-xs-12" style="margin-top: .6em">
+                <mat-checkbox [checked]="planning.historified" [disabled]="true"></mat-checkbox>
+              </div>
+            </div>
+
+            <div class="ln_solid"></div>
+            <div class="form-group">
+              <div class="col-md-6 col-sm-6 col-xs-12 col-md-offset-3">
+                <button type="button" class="btn btn-default submit" (click)="cancel()">{{'BACK' | translate}}</button>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+</div>

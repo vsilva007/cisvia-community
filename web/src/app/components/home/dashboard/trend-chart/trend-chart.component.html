@@ -1,0 +1,40 @@
+<section class="x_panel trend-panel">
+  <div class="x_title"><h2>{{title}}</h2><div class="clearfix"></div></div>
+  <p *ngIf="loading" role="status">{{'CHART_LOADING' | translate}}</p>
+  <div *ngIf="failed && !loading" role="alert">
+    <p>{{'CHART_LOAD_ERROR' | translate}}</p>
+    <button type="button" class="btn btn-default" (click)="retry.emit()">{{'REFRESH' | translate}}</button>
+  </div>
+  <ng-container *ngIf="!loading && !failed">
+    <p *ngIf="!points.length">{{'NODATA' | translate}}</p>
+    <ng-container *ngIf="points.length">
+      <svg [attr.viewBox]="'0 0 ' + width + ' 260'" role="img" [attr.aria-label]="title" (pointermove)="inspect($event)">
+        <title>{{title}}</title>
+        <g *ngFor="let tick of ticks">
+          <line x1="60" [attr.x2]="width - 20" [attr.y1]="y(tick)" [attr.y2]="y(tick)" class="grid-line"/>
+          <text x="49" [attr.y]="y(tick) + 4" text-anchor="end">{{countLabel(tick)}}</text>
+        </g>
+        <line [attr.x1]="x(selected)" [attr.x2]="x(selected)" y1="30" y2="216" class="selection-line"/>
+        <g *ngFor="let entry of series; let index = index">
+          <path [attr.d]="paths[index]" [attr.stroke]="entry.color" class="trend-line"/>
+          <circle [attr.cx]="x(selected)" [attr.cy]="y(points[selected].counts[index])" r="4" [attr.fill]="entry.color"/>
+        </g>
+        <text x="60" y="246">{{dateLabel(points[0].date, false)}}</text>
+        <text *ngIf="points.length > 1" [attr.x]="width - 20" y="246" text-anchor="end">{{dateLabel(points[points.length - 1].date, false)}}</text>
+      </svg>
+      <div class="trend-inspector">
+        <span>{{dateLabel(points[selected].date)}}</span>
+        <input *ngIf="points.length > 1" type="range" min="0" [max]="points.length - 1" [value]="selected"
+               (input)="selected = +$any($event.target).value" [attr.aria-label]="'CHART_INSPECT_DATE' | translate"
+               [attr.aria-valuetext]="dateLabel(points[selected].date)">
+      </div>
+      <ul class="trend-legend">
+        <li *ngFor="let entry of series; let index = index">
+          <span class="legend-color" [style.background]="entry.color"></span>
+          <span>{{entry.label | translate}}</span>
+          <strong>{{countLabel(points[selected].counts[index])}}</strong>
+        </li>
+      </ul>
+    </ng-container>
+  </ng-container>
+</section>

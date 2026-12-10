@@ -1,0 +1,162 @@
+<div class="row">
+  <div class="col-md-12 col-sm-12 col-xs-12">
+    <div class="x_panel">
+      <div class="x_title">
+        <page-header title="{{ 'CREATE_INCIDENCE_SELECT_TASK' | translate}}" icon="fas fa-tasks" style="width: 100%">
+        </page-header>
+        <ul class="nav navbar-right panel_toolbox"></ul>
+        <div class="clearfix"></div>
+      </div>
+      <div class="x_content">
+        <div class="mat-elevation-z8">
+          <mat-form-field style="width: 100%; margin-top: 1em">
+<span matPrefix class="filter-search-icon"><i class="fas fa-search" aria-hidden="true"></i></span>
+            <input matInput (keyup)="applyFilter($event.target.value)" placeholder="{{'SEARCH_RECORDS' | translate}}">
+            <app-filter-help matSuffix mode="basic"></app-filter-help>
+            </mat-form-field>
+          <ng-container *ngIf="!loading &&  dataSource.filteredData.length > 0">
+            <form [formGroup]="form">
+              <mat-table #table matSort [dataSource]="dataSource">
+
+                <ng-container matColumnDef="sel">
+                  <mat-header-cell *matHeaderCellDef>
+                  </mat-header-cell>
+                  <mat-cell *matCellDef="let element">
+                    <mat-radio-button (click)="$event.stopPropagation(); revalidateField('task');"
+                                      (change)="$event ? selection.toggle(element) : null"
+                                      [checked]="selection.isSelected(element)">
+                    </mat-radio-button>
+                  </mat-cell>
+                </ng-container>
+
+                <ng-container matColumnDef="id">
+                  <mat-header-cell mat-sort-header="id" *matHeaderCellDef>ID</mat-header-cell>
+                  <mat-cell *matCellDef="let element"
+                            [matTooltip]="element.fid">{{element.fid}}</mat-cell>
+                </ng-container>
+
+                <ng-container matColumnDef="type">
+                  <mat-header-cell mat-sort-header="type" *matHeaderCellDef>{{'TYPE' | translate}}</mat-header-cell>
+                  <mat-cell *matCellDef="let element">
+                    <span *ngIf="element.type === 1" matTooltip="Load"><i style="color: darkblue"
+                                                                          class="fas fa-sign-in-alt" aria-hidden="true"></i></span>
+                    <span *ngIf="element.type === 2" matTooltip="Download"><i style="color: green"
+                                                                              class="fas fa-sign-out-alt" aria-hidden="true"></i></span>
+                  </mat-cell>
+                </ng-container>
+
+                <ng-container matColumnDef="product">
+                  <mat-header-cell mat-sort-header="product"
+                                   *matHeaderCellDef>{{'PRODUCT' | translate}}</mat-header-cell>
+                  <mat-cell *matCellDef="let element">{{element.product}}</mat-cell>
+                </ng-container>
+
+                <ng-container matColumnDef="quantity">
+                  <mat-header-cell mat-sort-header="quantity"
+                                   *matHeaderCellDef>{{'QUANTITY' | translate}}</mat-header-cell>
+                  <mat-cell *matCellDef="let element">{{element.quantity}}</mat-cell>
+                </ng-container>
+
+                <ng-container matColumnDef="clientName">
+                  <mat-header-cell mat-sort-header="clientName"
+                                   *matHeaderCellDef>{{'CLIENT' | translate}}</mat-header-cell>
+                  <mat-cell *matCellDef="let element">
+                    <span *ngIf="element.type === 2">{{element.clientName}}</span>
+                    <span *ngIf="element.type === 1">{{constants.DEFAULT_NO_VALUE_STRING}}</span>
+                  </mat-cell>
+                </ng-container>
+
+                <ng-container matColumnDef="locationName">
+                  <mat-header-cell mat-sort-header="locationName"
+                                   *matHeaderCellDef>{{'LOCATION' | translate}}</mat-header-cell>
+                  <mat-cell *matCellDef="let element">
+                    <span *ngIf="element.type === 2">{{element.locationName}}</span>
+                    <span *ngIf="element.type === 1">{{constants.DEFAULT_NO_VALUE_STRING}}</span>
+                  </mat-cell>
+                </ng-container>
+
+                <ng-container matColumnDef="caeName">
+                  <mat-header-cell mat-sort-header="caeName" *matHeaderCellDef>{{'CAE' | translate}}</mat-header-cell>
+                  <mat-cell *matCellDef="let element">
+                    <span *ngIf="element.type === 1">{{element.caeName}}</span>
+                    <span *ngIf="element.type === 2">{{constants.DEFAULT_NO_VALUE_STRING}}</span>
+                  </mat-cell>
+                </ng-container>
+
+                <ng-container matColumnDef="chargeOrderCode">
+                  <mat-header-cell mat-sort-header="chargeOrderCode"
+                                   *matHeaderCellDef>{{'CODE' | translate}}</mat-header-cell>
+                  <mat-cell *matCellDef="let element">
+                    <span *ngIf="element.type === 1">{{element.chargeOrderCode}}</span>
+                    <span *ngIf="element.type === 2">{{constants.DEFAULT_NO_VALUE_STRING}}</span>
+                  </mat-cell>
+                </ng-container>
+
+                <ng-container matColumnDef="terminalName">
+                  <mat-header-cell mat-sort-header="terminalName"
+                                   *matHeaderCellDef>{{'TERMINAL' | translate}}</mat-header-cell>
+                  <mat-cell *matCellDef="let element">
+                    <span *ngIf="element.type === 1">{{element.terminalName}}</span>
+                    <span *ngIf="element.type === 2">{{constants.DEFAULT_NO_VALUE_STRING}}</span>
+                  </mat-cell>
+                </ng-container>
+
+                <ng-container matColumnDef="status">
+                  <mat-header-cell mat-sort-header="status" *matHeaderCellDef>{{'STATUS' | translate}}</mat-header-cell>
+                  <mat-cell *matCellDef="let element">
+                    <span
+                      [class]="mapStatusBadgeColor(element.status, statuses)">{{mapStatus(element.status, statuses)}}</span>
+                  </mat-cell>
+                </ng-container>
+
+                <mat-header-row
+                  *matHeaderRowDef="['sel', 'id', 'type', 'product', 'quantity', 'clientName', 'locationName', 'caeName', 'chargeOrderCode', 'terminalName', 'status']"></mat-header-row>
+                <mat-row
+                  *matRowDef="let row; columns: ['sel', 'id', 'type', 'product', 'quantity', 'clientName', 'locationName', 'caeName', 'chargeOrderCode', 'terminalName', 'status']"></mat-row>
+              </mat-table>
+              <span style="margin-left: 2em" class="help-error-block"
+                    [hidden]="!errors.task.error">{{errors.task.errorTag | translate}}</span>
+
+              <mat-paginator #paginator [length]="dataSource.data.length" [pageSize]="8" showFirstLastButtons
+                             [hidePageSize]="true"></mat-paginator>
+
+              <div data-parsley-validate class="form-horizontal form-label-left" style="margin-top: 1em">
+                <div class="form-group">
+                  <label class="control-label col-md-3 col-sm-3 col-xs-12" for="details">{{'NOTES' | translate}} <span
+                    class="required">*</span>
+                  </label>
+                  <div class="col-md-6 col-sm-6 col-xs-12">
+                    <mat-form-field style="width: 100%;">
+                    <textarea style="resize: none;" matInput id="details" type="text"
+                              (focus)="revalidateField('details')"
+                              maxlength="1024" formControlName="details"
+                              placeholder="{{'NOTES' | translate}}" autocomplete="off" [rows]="4"></textarea>
+                    </mat-form-field>
+                    <span class="help-error-block" [hidden]="!errors.details.error">{{errors.details.errorTag | translate}}</span>
+                  </div>
+                </div>
+              </div>
+
+            </form>
+
+          </ng-container>
+          <ng-container *ngIf="!loading && dataSource.filteredData.length === 0">
+            <p>{{'NODATA' | translate}}</p>
+          </ng-container>
+          <ng-container *ngIf="loading">
+            <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+          </ng-container>
+
+          <div class="ln_solid"></div>
+          <div class="form-group">
+            <div class="center-text col-md-12 col-sm-12 col-xs-12">
+              <button type="submit" class="btn btn-primary submit"
+                      (click)="confirm()">{{'CONFIRM' | translate}}</button>
+              <button type="button" class="btn btn-default submit" (click)="cancel()">{{'CANCEL' | translate}}</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

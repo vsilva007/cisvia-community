@@ -1,0 +1,303 @@
+<div class="row">
+  <div class="col-md-12 col-sm-12 col-xs-12">
+    <div class="x_panel">
+      <div class="x_title">
+        <page-header title="{{ 'CREATE_ORDERS' | translate}}" icon="far fa-plus-square"></page-header>
+        <ul class="nav navbar-right panel_toolbox"></ul>
+        <div class="clearfix"></div>
+      </div>
+      <div class="x_content">
+        <ng-container *ngIf="loading">
+          <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+        </ng-container>
+        <ng-container *ngIf="!loading">
+          <mat-horizontal-stepper animationDuration="0ms" [linear]="true" #stepper>
+            <mat-step [editable]="false">
+              <ng-template matStepLabel>{{'CLIENT' | translate}}</ng-template>
+              <div data-parsley-validate class="form-horizontal form-label-left" style="margin-top: 1em">
+
+                <div class="form-group">
+                  <label class="control-label col-md-3 col-sm-3 col-xs-12" for="clients"
+                         style="margin-top: 1.1em">{{'CLIENTS' | translate}}
+                  </label>
+                  <div class="col-md-6 col-sm-6 col-xs-12">
+                    <button type="button" class="btn btn-dark" [attr.aria-label]="'ADD_CLIENTS' | translate"
+                            matTooltip="{{'ADD_CLIENTS' | translate}}"
+                            (click)="revalidateField('clients');addOrderClient()">
+                      <i class="fas fa-search-plus" aria-hidden="true"></i> {{'ADD_CLIENTS' | translate}}
+                    </button>
+                    <ul id="clients" class="order-clients">
+                      <li *ngFor="let orderClient of orderClients; let i = index">
+                        <div class="order-client-details">
+                          <b>{{getClientNameById(orderClient.client.id)}} - {{getLocationNameById(orderClient.location.id)}}</b>
+                          <p *ngFor="let product of orderClient.products">
+                            {{getProductNameById(product.product.id)}} ({{product.quantity}} L)
+                          </p>
+                        </div>
+                        <div class="order-client-actions">
+                          <button type="button" class="btn" [attr.aria-label]="'EDIT' | translate"
+                                  matTooltip="{{'EDIT' | translate}}" (click)="editOrderClient(i)">
+                            <i class="fas fa-edit" aria-hidden="true"></i>
+                          </button>
+                          <button type="button" class="btn" [attr.aria-label]="'REMOVE' | translate"
+                                  matTooltip="{{'REMOVE' | translate}}" (click)="removeOrderClient(i)">
+                            <i class="fas fa-trash-alt" aria-hidden="true"></i>
+                          </button>
+                        </div>
+                      </li>
+                    </ul>
+                    <span class="help-error-block" style="margin-top: 1.1em"
+                          [hidden]="!errors.clients.error">{{errors.clients.errorTag | translate}}</span>
+                  </div>
+                </div>
+
+                <server-exception [error]="serverError" *ngIf="serverError"></server-exception>
+                <div class="ln_solid"></div>
+                <div class="form-group">
+                  <div class="col-md-6 col-sm-6 col-xs-12 col-md-offset-3">
+                    <button type="button" class="btn btn-primary submit"
+                            (click)="submitClientForm(stepper)">{{'NEXT' | translate}}</button>
+                    <button type="button" class="btn btn-default submit"
+                            (click)="resetClientForm()">{{'RESET' | translate}}</button>
+                    <button type="button" class="btn btn-default submit"
+                            (click)="cancel()">{{'CANCEL' | translate}}</button>
+                  </div>
+                </div>
+
+              </div>
+            </mat-step>
+            <mat-step [stepControl]="originForm" [editable]="false">
+              <ng-template matStepLabel>{{'ORIGIN' | translate}}</ng-template>
+              <div data-parsley-validate class="form-horizontal form-label-left" style="margin-top: 1em">
+                <form [formGroup]="originForm" (ngSubmit)="submitOriginForm(stepper)">
+
+                  <div class="form-group">
+                    <label class="control-label col-md-3 col-sm-3 col-xs-12" for="terminal">{{'TERMINAL' | translate}}
+                    </label>
+                    <div class="col-md-6 col-sm-6 col-xs-12">
+                      <mat-form-field style="width: 100%;">
+                        <mat-select id="terminal" formControlName="terminal" placeholder="{{'TERMINAL' | translate}}"
+                                    (selectionChange)="revalidateField('terminal')">
+                          <mat-option>{{constants.DEFAULT_NO_VALUE_STRING}}</mat-option>
+                          <mat-option *ngFor="let terminal of terminals"
+                                      value="{{terminal.id}}">{{terminal.name}}</mat-option>
+                        </mat-select>
+                      </mat-form-field>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="control-label col-md-3 col-sm-3 col-xs-12" for="cae">{{'CAE' | translate}}
+                    </label>
+                    <div class="col-md-6 col-sm-6 col-xs-12">
+                      <mat-form-field style="width: 100%;">
+                        <mat-select id="cae" formControlName="cae" placeholder="{{'CAE' | translate}}"
+                                    (selectionChange)="revalidateField('cae')">
+                          <mat-option>{{constants.DEFAULT_NO_VALUE_STRING}}</mat-option>
+                          <mat-option *ngFor="let cae of caes" value="{{cae.id}}">{{cae.name}}</mat-option>
+                        </mat-select>
+                      </mat-form-field>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="control-label col-md-3 col-sm-3 col-xs-12" for="date">{{'DATE' | translate}} <span
+                      class="required">*</span>
+                    </label>
+                    <div class="col-md-6 col-sm-6 col-xs-12">
+                      <mat-form-field style="width: 100%;">
+                        <input matInput id="date" [owlDateTime]="dt" [owlDateTimeTrigger]="dt" [min]="minDate"
+                               formControlName="date" placeholder="{{'DATE' | translate}}" autocomplete="off"
+                               (click)="revalidateField('date')"/>
+                        <span matTextSuffix><i class="fas fa-calendar-alt" aria-hidden="true"></i></span>
+                      </mat-form-field>
+                      <owl-date-time #dt [pickerMode]="'dialog'" [pickerType]="'calendar'" [startAt]="minDate"
+                                     [firstDayOfWeek]="1"></owl-date-time>
+                      <span class="help-error-block" [hidden]="!errors.date.error">{{errors.date.errorTag | translate}}</span>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="control-label col-md-3 col-sm-3 col-xs-12"
+                           for="dateFrom">{{'DELIVER' | translate}} {{'DATE_FROM' | translate}} <span
+                      class="required">*</span>
+                    </label>
+                    <div class="col-md-6 col-sm-6 col-xs-12">
+                    <div class="delivery-window">
+                  <div class="delivery-time-field">
+                      <mat-form-field style="width: 100%;">
+                        <input matInput id="dateFrom" [owlDateTime]="dtFrom" [owlDateTimeTrigger]="dtFrom"
+                               [min]="minDate"
+                               formControlName="dateFrom" placeholder="{{'DATE_FROM' | translate}}" autocomplete="off"
+                               (click)="revalidateField('dateFrom'); revalidateField('dateAll')"/>
+                        <span matTextSuffix><i class="fas fa-calendar-alt" aria-hidden="true"></i></span>
+                      </mat-form-field>
+                      <owl-date-time #dtFrom [pickerMode]="'dialog'" [pickerType]="'timer'" [startAt]="minDate"
+                                     [firstDayOfWeek]="1"></owl-date-time>
+                      <span class="help-error-block"
+                            [hidden]="!errors.dateFrom.error">{{errors.dateFrom.errorTag | translate}}</span>
+                      <span *ngIf="!(errors.dateFrom.error || errors.dateTo.error)" class="help-error-block"
+                            [hidden]="!errors.dateAll.error">{{errors.dateAll.errorTag | translate}}</span>
+                    </div>
+
+                    <label class="control-label delivery-to-label"
+                           for="dateTo">{{'DATE_TO' | translate}} <span class="required">*</span>
+                    </label>
+                    <div class="delivery-time-field">
+                      <mat-form-field style="width: 100%;">
+                        <input matInput id="dateTo" [owlDateTime]="dtTo" [owlDateTimeTrigger]="dtTo" [min]="minDate"
+                               formControlName="dateTo" placeholder="{{'DATE_TO' | translate}}" autocomplete="off"
+                               (click)="revalidateField('dateTo'); revalidateField('dateAll')"/>
+                        <span matTextSuffix><i class="fas fa-calendar-alt" aria-hidden="true"></i></span>
+                      </mat-form-field>
+                      <owl-date-time #dtTo [pickerMode]="'dialog'" [pickerType]="'timer'" [startAt]="maxDate"
+                                     [firstDayOfWeek]="1"></owl-date-time>
+                      <span class="help-error-block" [hidden]="!errors.dateTo.error">{{errors.dateTo.errorTag | translate}}</span>
+                    </div>
+                    </div>
+                  </div>
+                  </div>
+
+                  <server-exception [error]="serverError" *ngIf="serverError"></server-exception>
+                  <div class="ln_solid"></div>
+                  <div class="form-group">
+                    <div class="col-md-6 col-sm-6 col-xs-12 col-md-offset-3">
+                      <button type="submit" class="btn btn-primary submit">{{'NEXT' | translate}}</button>
+                      <button type="button" class="btn btn-default submit"
+                              (click)="resetOriginForm()">{{'RESET' | translate}}</button>
+                      <button type="button" class="btn btn-default submit"
+                              (click)="cancel()">{{'CANCEL' | translate}}</button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </mat-step>
+            <mat-step [editable]="false">
+              <ng-template matStepLabel>{{'CONFIRM' | translate}}</ng-template>
+              <div data-parsley-validate class="form-horizontal form-label-left" style="margin-top: 1em">
+
+                <div class="form-group" *ngIf="order">
+                  <label class="control-label col-md-3 col-sm-3 col-xs-12" for="c_terminal">{{'TERMINAL' | translate}}
+                  </label>
+                  <div class="col-md-6 col-sm-6 col-xs-12">
+                    <mat-form-field style="width: 100%;" floatLabel="auto">
+                      <input matInput id="c_terminal" type="text" maxlength="40"
+                             placeholder="{{'TERMINAL' | translate}}" disabled
+                             value="{{getTerminalNameOnOrder()}}"/>
+                    </mat-form-field>
+                  </div>
+                </div>
+
+                <div class="form-group" *ngIf="order">
+                  <label class="control-label col-md-3 col-sm-3 col-xs-12" for="c_cae">{{'CAE' | translate}}
+                  </label>
+                  <div class="col-md-6 col-sm-6 col-xs-12">
+                    <mat-form-field style="width: 100%;" floatLabel="auto">
+                      <input matInput id="c_cae" type="text" maxlength="40" placeholder="{{'CAE' | translate}}" disabled
+                             value="{{getCaeNameOnOrder()}}"/>
+                    </mat-form-field>
+                  </div>
+                </div>
+
+                <div class="form-group" *ngIf="order">
+                  <label class="control-label col-md-3 col-sm-3 col-xs-12" for="c_date">{{'DATE' | translate}}
+                  </label>
+                  <div class="col-md-6 col-sm-6 col-xs-12">
+                    <mat-form-field style="width: 100%;" floatLabel="auto">
+                      <input matInput id="c_date" type="text" maxlength="40" placeholder="{{'DATE' | translate}}"
+                             disabled
+                             value="{{dateFormat(order.date, 'DD/MM/YYYY')}}"/>
+                    </mat-form-field>
+                  </div>
+                </div>
+
+                <div class="form-group" *ngIf="order">
+                  <label class="control-label col-md-3 col-sm-3 col-xs-12"
+                         for="c_dateFrom">{{'DELIVER' | translate}} {{'DATE_FROM' | translate}}
+                  </label>
+                  <div class="col-md-6 col-sm-6 col-xs-12">
+                    <div class="delivery-window">
+                  <div class="delivery-time-field">
+                    <mat-form-field style="width: 100%;" floatLabel="auto">
+                      <input matInput id="c_dateFrom" type="text" maxlength="40"
+                             placeholder="{{'DATE_FROM' | translate}}" disabled
+                             value="{{dateFormat(order.dateFrom, 'HH:mm:ss')}}"/>
+                    </mat-form-field>
+                  </div>
+
+                  <label class="control-label delivery-to-label"
+                         for="c_dateTo">{{'DATE_TO' | translate}}
+                  </label>
+                  <div class="delivery-time-field">
+                    <mat-form-field style="width: 100%;" floatLabel="auto">
+                      <input matInput id="c_dateTo" type="text" maxlength="40" placeholder="{{'DATE_TO' | translate}}"
+                             disabled
+                             value="{{dateFormat(order.dateTo, 'HH:mm:ss')}}"/>
+                    </mat-form-field>
+                  </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="control-label col-md-3 col-sm-3 col-xs-12" for="c_clients">{{'CLIENTS' | translate}}
+                  </label>
+                  <div class="col-md-6 col-sm-6 col-xs-12">
+                    <ul id="c_clients" class="order-clients">
+                      <li *ngFor="let orderClient of orderClients">
+                        <div class="order-client-details">
+                          <b>{{getClientNameById(orderClient.client.id)}} - {{getLocationNameById(orderClient.location.id)}}</b>
+                          <p *ngFor="let product of orderClient.products">
+                            {{getProductNameById(product.product.id)}} ({{product.quantity}} L)
+                          </p>
+                        </div>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+
+                <form [formGroup]="form">
+
+                  <div class="form-group" style="margin-top: 1em">
+                    <label class="control-label col-md-3 col-sm-3 col-xs-12">{{'REPETITIONS' | translate}}: {{repetitions}}
+                    </label>
+                    <div class="col-md-6 col-sm-6 col-xs-12">
+                      <mat-slider style="width: 100%" 
+                                  discrete step="1" min="1"
+                                  max="20"><input matSliderThumb [(ngModel)]="repetitions" [ngModelOptions]="{standalone: true}" [disabled]="submitting" [attr.aria-label]="'REPETITIONS' | translate"></mat-slider>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="control-label col-md-3 col-sm-3 col-xs-12" for="notes">{{'NOTES' | translate}}
+                    </label>
+                    <div class="col-md-6 col-sm-6 col-xs-12">
+                      <mat-form-field style="width: 100%;">
+                        <textarea matInput id="notes" type="text" maxlength="1024" formControlName="notes"
+                                  placeholder="{{'NOTES' | translate}}" autocomplete="off"
+                                  (keyup)="revalidateField('notes')"></textarea>
+                      </mat-form-field>
+                    </div>
+                  </div>
+
+                  <server-exception [error]="serverError" *ngIf="serverError"></server-exception>
+                  <div class="ln_solid"></div>
+                  <div class="form-group">
+                    <div class="col-md-6 col-sm-6 col-xs-12 col-md-offset-3">
+                      <button type="button" class="btn btn-primary submit"
+                              [disabled]="submitting" (click)="submitForm()">{{'CONFIRM' | translate}}</button>
+                      <button type="button" class="btn btn-default submit"
+                              [disabled]="submitting" (click)="resetForm()">{{'RESET' | translate}}</button>
+                      <button type="button" class="btn btn-default submit"
+                              (click)="cancel()">{{'CANCEL' | translate}}</button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </mat-step>
+          </mat-horizontal-stepper>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+</div>

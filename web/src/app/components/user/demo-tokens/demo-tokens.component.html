@@ -1,0 +1,42 @@
+<h2 mat-dialog-title>{{'DEMO_TOKENS' | translate}}</h2>
+<mat-dialog-content>
+  <p>{{'DEMO_TOKENS_HELP' | translate}}</p>
+  <form (ngSubmit)="save()" class="token-form">
+    <label>{{'NAME' | translate}}<input class="form-control" name="name" [(ngModel)]="name" required maxlength="160" [disabled]="saving"></label>
+    <label>{{'DEMO_TOKEN_DURATION' | translate}}<input class="form-control" type="number" name="duration" [(ngModel)]="duration" min="1" step="1" required [disabled]="saving"></label>
+    <label>{{'DEMO_TOKEN_UNIT' | translate}}<select class="form-control" name="unit" [(ngModel)]="unit" [disabled]="saving">
+      <option value="hours">{{'DEMO_TOKEN_HOURS' | translate}}</option><option value="days">{{'DEMO_TOKEN_DAYS' | translate}}</option><option value="weeks">{{'DEMO_TOKEN_WEEKS' | translate}}</option>
+    </select></label>
+    <div class="token-actions"><button class="btn btn-primary" type="submit" [disabled]="saving || !name.trim() || !duration || duration < 1">{{(editing ? 'SAVE' : 'DEMO_TOKEN_CREATE') | translate}}</button>
+      <button *ngIf="editing" type="button" class="btn btn-default" [disabled]="saving" (click)="reset()">{{'CANCEL' | translate}}</button></div>
+  </form>
+  <p *ngIf="editing" class="text-warning">{{'DEMO_TOKEN_ROTATION' | translate}}</p>
+  <section *ngIf="selected" class="token-result">
+    <label for="generated-demo-token">{{'DEMO_TOKEN' | translate}}</label>
+    <textarea id="generated-demo-token" class="form-control" [value]="selected" readonly rows="3" (focus)="$event.target.select()"></textarea>
+    <button type="button" class="btn btn-default" (click)="copy(selected)">{{'DEMO_TOKEN_COPY' | translate}}</button>
+    <span role="status">{{(copied ? 'DEMO_TOKEN_COPIED' : copyFailed ? 'DEMO_TOKEN_COPY_MANUAL' : '') | translate}}</span>
+  </section>
+  <div class="token-table">
+    <table><thead><tr><th>{{'NAME' | translate}}</th><th>{{'DEMO_TOKEN_EXPIRES' | translate}}</th><th>{{'ACTIONS' | translate}}</th></tr></thead>
+      <tbody><tr *ngFor="let item of items"><td>{{item.name}}</td><td class="expiry">{{item.expiresAt | date:'dd/MM/yyyy HH:mm'}}</td><td>
+        <div class="token-actions" *ngIf="deleting !== item.id">
+          <button type="button" class="btn btn-default" (click)="copy(item.token)">{{'DEMO_TOKEN_COPY' | translate}}</button>
+          <button type="button" class="btn btn-default" [disabled]="saving" (click)="edit(item)">{{'EDIT' | translate}}</button>
+          <button type="button" class="btn btn-danger" [disabled]="saving" (click)="deleting = item.id">{{'REMOVE' | translate}}</button>
+        </div>
+        <div *ngIf="deleting === item.id"><p>{{'DEMO_TOKEN_DELETE_CONFIRM' | translate}}</p><div class="token-actions">
+          <button type="button" class="btn btn-danger" [disabled]="saving" (click)="remove(item)">{{'REMOVE' | translate}}</button>
+          <button type="button" class="btn btn-default" [disabled]="saving" (click)="deleting = null">{{'CANCEL' | translate}}</button>
+        </div></div>
+      </td></tr></tbody>
+    </table>
+  </div>
+  <p *ngIf="!items.length && !loading">{{'NODATA' | translate}}</p>
+  <nav class="token-actions" [attr.aria-label]="'DEMO_TOKENS' | translate">
+    <button type="button" class="btn btn-default" (click)="page(-1)" [disabled]="offset === 0 || loading">‹</button>
+    <span>{{offset + (total ? 1 : 0)}}–{{offset + items.length}} / {{total}}</span>
+    <button type="button" class="btn btn-default" (click)="page(1)" [disabled]="offset + limit >= total || loading">›</button>
+  </nav>
+</mat-dialog-content>
+<mat-dialog-actions align="end"><button class="btn btn-default" mat-dialog-close [disabled]="saving">{{'CLOSE' | translate}}</button></mat-dialog-actions>

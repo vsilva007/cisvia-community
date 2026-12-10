@@ -1,0 +1,67 @@
+<div (keypress)="onKeypress($event)">
+  <div class="x_panel">
+    <div class="x_title">
+      <div class="title_left">
+        <h3>
+          <i class="fas fa-exclamation-circle" aria-hidden="true"></i> {{'PRIORITY' | translate}}
+        </h3>
+      </div>
+    </div>
+    <mat-dialog-content style="max-height: 40em">
+      <div class="x_content">
+
+        <div *ngIf="planningForUserAndDate && planningForUserAndDate.length > 1"
+             class="form-horizontal form-label-left">
+          <div class="form-group">
+            <label style="color: grey" class="col-md-6 col-sm-6 col-xs-12 col-md-push-2 col-sm-push-2">
+              <i class="fas fa-exclamation-circle" aria-hidden="true"></i> {{'PRIORITY_ALERT' | translate}}
+            </label>
+          </div>
+        </div>
+        <div *ngIf="planningForUserAndDate && planningForUserAndDate.length > 1" data-parsley-validate
+             class="form-horizontal form-label-left" style="margin-top: 1em">
+          <div class="form-group">
+            <label class="control-label col-md-3 col-sm-3 col-xs-12" for="priority">{{'PRIORITY' | translate}} *
+            </label>
+            <div class="col-md-9 col-sm-9 col-xs-12">
+              <p-orderList id="priority" [value]="planningForUserAndDate" controlsPosition="right">
+                <ng-template let-planning pTemplate="item">
+                  <div [style.color]="evalTextColor(planning)" class="ui-helper-clearfix">
+                    <ul style="list-style-type: none; padding: 0px">
+                      <li><span>{{planning.fid}}</span></li>
+                      <li *ngIf="planning.order">
+                        <span *ngFor="let client of planning.order.clients">
+                          <p class="p-no-margin">
+                            {{printClient(client)}}
+                          </p>
+                        </span>
+                      </li>
+                      <li *ngIf="planning.tsStart">
+                        <span>
+                          <span style="color: lightgrey;">{{'DATE_START' | translate}}: </span>
+                          <span style="margin-left: .3em">{{dateFormat(planning.tsStart, 'DD/MM/YYYY HH:mm:ss')}}</span>
+                        </span>
+                      </li>
+                      <li *ngIf="planning.tsEnd">
+                        <span>
+                          <span style="color: lightgrey;">{{'DATE_END' | translate}}: </span>
+                          <span style="margin-left: 1.5em">{{dateFormat(planning.tsEnd, 'DD/MM/YYYY HH:mm:ss')}}</span>
+                        </span>
+                      </li>
+                    </ul>
+                  </div>
+                </ng-template>
+              </p-orderList>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </mat-dialog-content>
+    <mat-dialog-actions>
+      <div class="center-text dialog-actions">
+        <button type="button" (click)="confirm()" class="btn btn-primary"><i class="fas fa-check" aria-hidden="true"></i> {{'CONFIRM' | translate}}</button>
+        <button type="button" (click)="discard()" class="btn btn-default"><i class="fas fa-ban" aria-hidden="true"></i> {{'DISCARD' | translate}}</button>
+      </div></mat-dialog-actions>
+  </div>
+</div>

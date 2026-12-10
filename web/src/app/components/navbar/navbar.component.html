@@ -1,0 +1,18 @@
+<section class="sidebar-settings">
+  <button id="settings-trigger" type="button" class="sidebar-setting-button" [attr.aria-expanded]="settingsOpen" aria-controls="sidebar-settings-panel" (click)="settingsOpen = !settingsOpen">
+    <i class="fas fa-sliders-h" aria-hidden="true"></i><span>{{'SETTINGS' | translate}}</span><i class="fas fa-angle-up settings-chevron" [class.is-open]="settingsOpen" aria-hidden="true"></i>
+  </button>
+  <div id="sidebar-settings-panel" *ngIf="settingsOpen">
+    <button id="theme-toggle" type="button" class="sidebar-setting-button" [attr.aria-pressed]="theme.dark()" (click)="theme.toggle()">
+      <i [class]="theme.dark() ? 'fas fa-sun' : 'fas fa-moon'" aria-hidden="true"></i><span>{{(theme.dark() ? 'LIGHT_MODE' : 'DARK_MODE') | translate}}</span>
+    </button>
+    <label class="sidebar-language" for="sidebar-language"><i class="fas fa-globe-europe" aria-hidden="true"></i>{{'LANGUAGE' | translate}}</label>
+    <select id="sidebar-language" [value]="language" (change)="changeLanguage($any($event.target).value)"><option *ngFor="let item of languages" [value]="item.code">{{item.label}}</option></select>
+    <button id="account-trigger" type="button" class="sidebar-setting-button" [attr.aria-expanded]="userPanelOpen" aria-controls="account-menu" (click)="userPanelOpen = !userPanelOpen"><i class="far fa-user-circle" aria-hidden="true"></i><span>{{'ACCOUNT_MENU' | translate}}</span></button>
+    <div id="account-menu" *ngIf="userPanelOpen" class="sidebar-account">
+      <strong>{{user.name}} {{user.surname}}</strong><small>{{user.role?.type || user.login}}</small>
+      <a *ngIf="canViewUser" [routerLink]="['/users', user.id, 'view']">{{'VIEW_PROFILE' | translate}}</a>
+    </div>
+    <button type="button" class="sidebar-setting-button sidebar-logout" (click)="onClickLogOut()"><i class="fas fa-sign-out-alt" aria-hidden="true"></i><span>{{'LOGOUT' | translate}}</span></button>
+  </div>
+</section>

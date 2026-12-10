@@ -1,0 +1,198 @@
+<div class="row">
+  <div class="col-md-12 col-sm-12 col-xs-12">
+    <div class="x_panel">
+      <div class="x_title">
+        <page-header title="{{ 'ASSIGNATIONS' | translate}}" icon="fas fa-exchange-alt"
+                     [actionButtons]="[{label: 'REFRESH' | translate, icon: 'fas fa-sync', action: 'refresh', enabled: true}]"
+                     (onAction)="doMenuAction($event)" (event)="headerEvent($event)">
+        </page-header>
+        <ul class="nav navbar-right panel_toolbox"></ul>
+        <div class="clearfix"></div>
+      </div>
+      <div class="x_content">
+        <p class="assignment-hint"><i class="fas fa-grip-vertical" aria-hidden="true"></i> {{'ASSIGNMENT_DRAG_HINT' | translate}}</p>
+        <div class="mat-elevation-z8 assignment-workspace">
+          <ng-container *ngIf="!loading">
+            <div class="assignment-heading assignment-heading-charge" style="width: 50%; position: absolute; top: 0px; left: 1%; margin-top: 1em">
+              <div class="text-left" style="font-size: large">
+                <i class="fas fa-truck" aria-hidden="true"></i>
+                {{ 'CHARGE_ORDERS' | translate}}
+                <span class="assignment-count">{{filteredChargeOrders.length}}</span>
+              </div>
+              <mat-form-field style="width: 90%; margin-top: 1em">
+                <span matPrefix class="filter-search-icon"><i class="fas fa-search" aria-hidden="true"></i></span>
+                <input matInput [value]="filteredChargeOrders_last"
+                       (click)="detectChanges()"
+                       (keyup)="applyChargeOrdersFilter($event.target.value, $event.key)"
+                       placeholder="{{'FILTER_CHARGE_ORDERS' | translate}}">
+                <app-filter-help matSuffix mode="date"></app-filter-help>
+            </mat-form-field>
+            </div>
+            <div class="charge-order-panel"
+                 style="width: 48%; position: absolute; top: 7em; left: 1%; margin-top: 1em"
+                 infiniteScroll
+                 [infiniteScrollDistance]="1"
+                 [infiniteScrollThrottle]="50"
+                 [infiniteScrollContainer]="selectorCO"
+                 [fromRoot]="true"
+                 (scrolled)="onScrollChargeOrders()">
+              <div style="padding: 1em; width: 100%">
+                <div id="chargeOrders">
+                  <p class="assignment-empty" *ngIf="!filteredChargeOrders.length">{{'NODATA' | translate}}</p>
+                  <div *ngFor="let chargeOrder of filteredChargeOrders" style="margin-bottom: 1em">
+                    <div class="assignment-card assignment-card-charge"
+                         [dndDraggable]="chargeOrder.id"
+                         [dndEffectAllowed]="'all'"
+                         [dndDisableIf]="false">
+                      <!--(dndStart)="onDragStart($event)"-->
+                      <!--(dndCopied)="onDraggableCopied($event)"-->
+                      <!--(dndLinked)="onDraggableLinked($event)"-->
+                      <!--(dndMoved)="onDraggableMoved($event)"-->
+                      <!--(dndCanceled)="onDragCanceled($event)"-->
+                      <!--(dndEnd)="onDragEnd($event)"-->
+                      <div>
+                        <a>
+                          <i class="fas fa-ellipsis-v" style="margin-right: 1em" aria-hidden="true"></i>
+                          <b>{{chargeOrder.fid}}</b> - {{chargeOrder.code}}
+                          <app-status-badge entity="chargeOrder" [status]="chargeOrder.status" [label]="mapStatus(chargeOrder.status, chargeOrderStatuses)"></app-status-badge>
+                        </a>
+                      </div>
+                      <div>
+                        <span style="color: lightgrey;font-weight: bold">{{'EXPIRATION' | translate}}</span>
+                        <small style="margin-left: 2em">{{formatTimestampToDateTime(chargeOrder.expiration)}}</small>
+                      </div>
+                      <div>
+                        <span style="color: lightgrey;font-weight: bold">{{'OPTIMAL_DATE' | translate}}</span>
+                        <small style="margin-left: 1.2em">{{chargeOrder.optimalUseDate != 0 ?
+                          formatTimestampToDateTime(chargeOrder.optimalUseDate) : constants.DEFAULT_NO_VALUE_STRING}}</small>
+                      </div>
+                      <div>
+                        <span style="color: lightgrey;font-weight: bold">{{'PRIORITY' | translate}}</span>
+                        <small
+                          style="margin-left: 3.6em">{{chargeOrder.priority ? chargeOrder.priority : constants.DEFAULT_NO_VALUE_STRING}}</small>
+                      </div>
+                      <div>
+                        <small style="margin-left: 2em">
+                          <span style="color: lightgrey;font-weight: bold">{{'CAE' | translate}}</span>
+                          <span
+                            style="margin-left: 5em">{{chargeOrder.cae.name}}</span>
+                        </small>
+                      </div>
+                      <div>
+                        <small style="margin-left: 2em">
+                          <span style="color: lightgrey;font-weight: bold">{{'TERMINAL' | translate | uppercase}}</span>
+                          <span style="margin-left: 2em">{{chargeOrder.terminal.name}}</span>
+                        </small>
+                      </div>
+                      <div>
+                        <small style="margin-left: 2em">
+                          <span style="color: lightgrey;font-weight: bold">{{'PROVIDER' | translate | uppercase}}</span>
+                          <span style="margin-left: 1.3em">{{chargeOrder.provider.name}}</span>
+                        </small>
+                      </div>
+                      <div>
+                        <div *ngFor="let product of chargeOrder.products"
+                             style="margin-left: 3em">{{product.product.name}} - {{product.quantity}} L
+                          - {{product.price}} €
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="assignment-heading assignment-heading-order" style="width: 50%; position: absolute; top: 0px; left: 50%; margin-top: 1em">
+              <div class="text-left" style="font-size: large">
+                <i class="fas fa-shopping-cart" aria-hidden="true"></i>
+                {{ 'ORDERS' | translate}}
+                <span class="assignment-count">{{filteredOrders.length}}</span>
+              </div>
+              <mat-form-field style="width: 90%; margin-top: 1em">
+                <span matPrefix class="filter-search-icon"><i class="fas fa-search" aria-hidden="true"></i></span>
+                <input matInput [value]="filteredOrders_last"
+                       (click)="detectChanges()"
+                       (keyup)="applyOrdersFilter($event.target.value, $event.key)"
+                       placeholder="{{'FILTER_ORDERS' | translate}}">
+                <app-filter-help matSuffix mode="date"></app-filter-help>
+            </mat-form-field>
+            </div>
+            <div class="order-panel"
+                 style="width: 48%; position: absolute; top: 7em; left: 50%; margin-top: 1em"
+                 infiniteScroll
+                 [infiniteScrollDistance]="2"
+                 [infiniteScrollThrottle]="50"
+                 [infiniteScrollContainer]="selectorOrder"
+                 [fromRoot]="true"
+                 (scrolled)="onScrollOrders()">
+              <div style="padding: 1em; width: 100%">
+                <div id="orders">
+                  <p class="assignment-empty" *ngIf="!filteredOrders.length">{{'NODATA' | translate}}</p>
+                  <div *ngFor="let order of filteredOrders" style="margin-bottom: 1em">
+                    <section dndDropzone class="assignment-card assignment-card-order"
+                             [id]="order.id"
+                             (dndDrop)="onDrop($event)"
+                             [dndDragoverClass]="'customDragOver'">
+                      <!--(dndDragover)="onDragover($event)"-->
+                      <div>
+                        <a>
+                          <i class="fas fa-circle" style="margin-right: 1em" aria-hidden="true"></i>
+                          <b>{{order.fid}}</b>
+                          <app-status-badge entity="order" [status]="order.status" [label]="mapStatus(order.status, orderStatuses)"></app-status-badge>
+                        </a>
+                      </div>
+                      <div>
+                        <span style="color: lightgrey;font-weight: bold">{{'DELIVERY' | translate}}</span>
+                        <small style="margin-left: 2em">
+                          {{dateFormat(order.date, 'DD/MM/YYYY')}}
+                          {{'DATE_FROM' | translate}} {{dateFormat(order.dateFrom, 'HH:mm:ss')}}
+                          {{'DATE_TO' | translate}} {{dateFormat(order.dateTo, 'HH:mm:ss')}}
+                        </small>
+                      </div>
+                      <div>
+                        <small *ngIf="order.cae" style="margin-left: 2em">
+                          <span style="color: lightgrey;font-weight: bold">{{'CAE' | translate}}</span>
+                          <span
+                            style="margin-left: 5em">{{order.cae.name}}</span>
+                        </small>
+                      </div>
+                      <div>
+                        <small *ngIf="order.terminal" style="margin-left: 2em">
+                          <span style="color: lightgrey;font-weight: bold">{{'TERMINAL' | translate | uppercase}}</span>
+                          <span style="margin-left: 2em">{{order.terminal.name}}</span>
+                        </small>
+                      </div>
+                      <ng-container *ngFor="let client of order.clients">
+                        <div>
+                          <small style="margin-left: 2em; font-weight: bold">
+                            <span style="color: lightgrey;font-weight: bold">{{'CLIENT' | translate | uppercase}}</span>
+                            <span
+                              style="margin-left: 3em">{{client.client.name + ' (' + client.location?.name + ')'}}</span>
+                          </small>
+                        </div>
+                        <div>
+                          <div *ngFor="let product of client.products; trackBy: trackByProductName"
+                               style="margin-left: 3em">{{product.product.name}} - {{product.quantity}} L
+                            <i *ngIf="product.matched" class="fas fa-check"
+                               style="color: greenyellow; margin-left: 1em" aria-hidden="true"></i>
+                            <span *ngIf="!product.matched"
+                                  style="color: grey; margin-left: 1em">{{'PENDING' | translate}}
+                              : ({{product.quantity - product.matchedQuantity}} L)</span>
+                          </div>
+                        </div>
+                      </ng-container>
+                    </section>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </ng-container>
+
+          <ng-container *ngIf="loading">
+            <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

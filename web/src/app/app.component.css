@@ -1,0 +1,107 @@
+::ng-deep .mat-cell {
+  margin: 3px 0px !important;
+  margin-left: 5px !important;
+}
+
+::ng-deep .mat-header-cell {
+  margin: 0px 0px !important;
+  margin-left: 5px !important;
+}
+
+/*OWL CALENDAR*/
+
+::ng-deep .owl-dt-calendar-table .owl-dt-calendar-cell-content {
+  font-size: medium;
+}
+
+::ng-deep .owl-dt-control-period-button .owl-dt-control-button-content {
+  font-size: medium;
+}
+
+::ng-deep .owl-dt-calendar-table .owl-dt-calendar-header .owl-dt-weekdays th {
+  font-size: medium;
+}
+
+::ng-deep .owl-dt-timer-content .owl-dt-timer-input {
+  font-size: medium;
+}
+
+::ng-deep .owl-dt-container-control-button .owl-dt-control-button-content {
+  font-size: small;
+}
+
+::ng-deep .owl-dt-container-info .owl-dt-container-range {
+  font-size: 1.5em;
+}
+
+::ng-deep owl-dialog-container {
+  overflow: visible !important;
+}
+
+/*PRIMENG TABLE*/
+
+::ng-deep .ui-table table {
+  table-layout: fixed !important;
+}
+
+::ng-deep .ui-table-wrapper {
+  text-align: left !important;
+  font-size: 13px !important;
+  font-family: Roboto, Helvetica Neue, sans-serif !important;
+  font-weight: 400 !important;
+  /*text-overflow: ellipsis;*/
+  /*max-width: 150px;*/
+}
+
+::ng-deep .ui-table-tbody > tr > td {
+  border: none !important;
+  border-bottom-width: 1px !important;
+  border-bottom-style: solid !important;
+  border-bottom-color: rgba(0, 0, 0, .12) !important;
+  white-space: normal !important;
+  word-wrap: break-word !important;
+  overflow: hidden !important;
+  /*text-overflow: ellipsis;*/
+  /*max-width: 150px;*/
+}
+
+::ng-deep .ui-table-thead > tr > th {
+  border: none !important;
+  border-bottom-width: 1px !important;
+  border-bottom-style: solid !important;
+  border-bottom-color: rgba(0, 0, 0, .12) !important;
+  color: rgba(0, 0, 0, .54) !important;
+  /*align-items: center!important;*/
+  /*padding: 0 24px!important;*/
+  box-sizing: border-box !important;
+  background-color: transparent !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+}
+
+::ng-deep .ui-table .ui-table-tbody > tr:nth-child(even) {
+  background-color: transparent !important;
+}
+
+::ng-deep .ui-table .ui-table-summary {
+  background-color: transparent !important;
+  border: 0px !important;
+}
+
+::ng-deep .ui-paginator .ui-paginator-pages .ui-paginator-page.ui-state-active {
+  color: #E9EDEF !important;
+  background-color: #4B5F71 !important;
+  border-color: #364B5F !important;
+}
+
+::ng-deep .ui-paginator {
+  background-color: transparent !important;
+  border: 0px !important;
+  padding: 0;
+}
+
+.p-no-margin {
+  margin: 0px !important;
+}
+
+.demo-banner { position: relative; z-index: 1001; background: #eaf4ff; color: #214b67; border-bottom: 1px solid #bfd9ef; padding: 10px 18px; font-size: 13px; line-height: 1.6; }

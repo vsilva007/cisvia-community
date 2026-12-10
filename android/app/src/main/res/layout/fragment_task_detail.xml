@@ -1,0 +1,68 @@
+<?xml version='1.0' encoding='utf-8'?>
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/cardView" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginHorizontal="16dp" app:cardCornerRadius="18dp" app:cardElevation="0dp">
+  <androidx.core.widget.NestedScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+      <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/task_type" android:textAppearance="@style/CisviaTitle" />
+      <ImageView android:id="@+id/task_type_img_download" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" android:importantForAccessibility="no" />
+      <ImageView android:id="@+id/task_type_img_unload" android:layout_width="1dp" android:layout_height="1dp" android:visibility="gone" android:importantForAccessibility="no" />
+      <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="8dp" android:paddingBottom="8dp" android:id="@+id/ll_product">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/product" android:textAppearance="@style/CisviaLabel" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/task_product" android:textAppearance="@style/CisviaBody" android:textIsSelectable="true" android:layout_marginTop="4dp" />
+      </LinearLayout>
+      <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="8dp" android:paddingBottom="8dp" android:id="@+id/ll_quantity">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/quantity" android:textAppearance="@style/CisviaLabel" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/task_quantity" android:textAppearance="@style/CisviaBody" android:textIsSelectable="true" android:layout_marginTop="4dp" />
+      </LinearLayout>
+      <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="8dp" android:paddingBottom="8dp" android:id="@+id/ll_clientCode">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/client_code" android:textAppearance="@style/CisviaLabel" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/task_clientCode" android:textAppearance="@style/CisviaBody" android:textIsSelectable="true" android:layout_marginTop="4dp" />
+      </LinearLayout>
+      <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="8dp" android:paddingBottom="8dp" android:id="@+id/ll_chargeOrderCode">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/order" android:textAppearance="@style/CisviaLabel" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/task_chargeOrderCode" android:textAppearance="@style/CisviaBody" android:textIsSelectable="true" android:layout_marginTop="4dp" />
+      </LinearLayout>
+      <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="8dp" android:paddingBottom="8dp" android:id="@+id/ll_client">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/client" android:textAppearance="@style/CisviaLabel" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/task_client" android:textAppearance="@style/CisviaBody" android:textIsSelectable="true" android:layout_marginTop="4dp" />
+      </LinearLayout>
+      <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="8dp" android:paddingBottom="8dp" android:id="@+id/ll_location">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/location" android:textAppearance="@style/CisviaLabel" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/task_location" android:textAppearance="@style/CisviaBody" android:textIsSelectable="true" android:layout_marginTop="4dp" />
+      </LinearLayout>
+      <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="8dp" android:paddingBottom="8dp" android:id="@+id/ll_terminal">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/terminal" android:textAppearance="@style/CisviaLabel" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/task_terminal" android:textAppearance="@style/CisviaBody" android:textIsSelectable="true" android:layout_marginTop="4dp" />
+      </LinearLayout>
+      <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="8dp" android:paddingBottom="8dp" android:id="@+id/ll_caeNum">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/cae_num" android:textAppearance="@style/CisviaLabel" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/task_caeNum" android:textAppearance="@style/CisviaBody" android:textIsSelectable="true" android:layout_marginTop="4dp" />
+      </LinearLayout>
+      <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="8dp" android:paddingBottom="8dp" android:id="@+id/ll_caeName">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/cae_name" android:textAppearance="@style/CisviaLabel" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/task_caeName" android:textAppearance="@style/CisviaBody" android:textIsSelectable="true" android:layout_marginTop="4dp" />
+      </LinearLayout>
+      <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="8dp" android:paddingBottom="8dp" android:id="@+id/ll_address">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/address" android:textAppearance="@style/CisviaLabel" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/task_address" android:textAppearance="@style/CisviaBody" android:textIsSelectable="true" android:layout_marginTop="4dp" />
+      </LinearLayout>
+      <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="8dp" android:paddingBottom="8dp" android:id="@+id/ll_coordinates">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/coordinates" android:textAppearance="@style/CisviaLabel" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/task_coordinates" android:textAppearance="@style/CisviaBody" android:textIsSelectable="true" android:layout_marginTop="4dp" />
+      </LinearLayout>
+      <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="8dp" android:paddingBottom="8dp" android:id="@+id/ll_address2">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/address" android:textAppearance="@style/CisviaLabel" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/task_address2" android:textAppearance="@style/CisviaBody" android:textIsSelectable="true" android:layout_marginTop="4dp" />
+      </LinearLayout>
+      <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="8dp" android:paddingBottom="8dp" android:id="@+id/ll_coordinates2">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/coordinates" android:textAppearance="@style/CisviaLabel" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/task_coordinates2" android:textAppearance="@style/CisviaBody" android:textIsSelectable="true" android:layout_marginTop="4dp" />
+      </LinearLayout>
+      <com.google.android.material.button.MaterialButton android:id="@+id/process_task_button" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/process_task" android:visibility="gone" />
+      <com.google.android.material.button.MaterialButton android:id="@+id/complete_task_button" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/complete_task" android:visibility="gone" />
+      <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:id="@+id/action_progress" android:gravity="center" android:padding="16dp" android:visibility="gone" android:accessibilityLiveRegion="polite">
+        <ProgressBar android:layout_width="40dp" android:layout_height="40dp" android:layout_gravity="center_horizontal" android:indeterminateTint="@color/colorPrimary" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/saving" android:textAppearance="@style/CisviaLabel" android:gravity="center" android:layout_marginTop="12dp" />
+      </LinearLayout>
+    </LinearLayout>
+  </androidx.core.widget.NestedScrollView>
+</androidx.cardview.widget.CardView>

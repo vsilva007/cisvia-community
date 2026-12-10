@@ -1,0 +1,5 @@
+
+:host { display: block; max-height: 85dvh; overflow: auto; }
+.completion-dialog { margin: 0; }
+mat-table { min-width: 850px; }
+.mat-elevation-z8 { overflow-x: auto; }

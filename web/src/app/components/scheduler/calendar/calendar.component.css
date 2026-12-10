@@ -1,0 +1,11 @@
+:host {display:block}
+.calendar-tools {display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;padding:1rem}
+.calendar-tools strong {margin-right:auto}
+button {font:inherit;color:inherit;border:1px solid #abbfbd;background:transparent;border-radius:.4rem;padding:.4rem .75rem}
+.dispatch-grid {overflow:auto;max-height:70vh;min-height:16rem}
+table {border-collapse:separate;border-spacing:0;min-width:100%}
+td,th {border-bottom:1px solid #9aa9a950;padding:.25rem .5rem;text-align:left}
+thead th {position:sticky;top:0;background:var(--cisvia-surface,#f4f7f7);color:var(--cisvia-text,#233);z-index:1;min-width:12rem}
+thead th:first-child {min-width:4rem}
+.assign {min-width:2.6rem}
+.assignment {display:block;text-align:left;white-space:pre-line;border-left:4px solid;margin:.2rem 0;width:100%}

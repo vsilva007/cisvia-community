@@ -1,0 +1,142 @@
+<div class="row">
+  <div class="col-md-12 col-sm-12 col-xs-12">
+    <div class="x_panel">
+      <div class="x_title">
+        <page-header title="{{ 'USERS' | translate}}" icon="fas fa-users"
+                     [actionButtons]="[
+                     {label: 'ADD' | translate, icon: 'fas fa-plus', route: '/users/new', enabled: hasPermission(constants.PERMISSION_ADMIN, user.role.permissions) || hasPermission(constants.PERMISSION_USERS_ADD, user.role.permissions)},
+                     {label: 'REMOVE' | translate, icon: 'fas fa-trash-alt', action: 'remove', enabled: this.selection.selected.length > 0 && (hasPermission(constants.PERMISSION_ADMIN, user.role.permissions) || hasPermission(constants.PERMISSION_USERS_DELETE, user.role.permissions))},
+                     {label: 'REFRESH' | translate, icon: 'fas fa-sync', action: 'refresh', enabled: true},
+                     {label: 'DEMO_TOKENS' | translate, icon: 'fas fa-ticket-alt', action: 'demo-access', enabled: user.role.type !== 'DEMO' && hasPermission(constants.PERMISSION_ADMIN, user.role.permissions)},
+                     {label: 'GENERATE_TOKEN' | translate, icon: 'fas fa-key', action: 'token', enabled: user.login === 'admin'}
+                     ]"
+                     (onAction)="doMenuAction($event)">
+        </page-header>
+        <ul class="nav navbar-right panel_toolbox"></ul>
+        <div class="clearfix"></div>
+      </div>
+      <div class="x_content">
+        <div class="mat-elevation-z8">
+          <mat-form-field style="width: 100%; margin-top: 1em">
+<span matPrefix class="filter-search-icon"><i class="fas fa-search" aria-hidden="true"></i></span>
+            <input matInput [value]="filteredValue_last" (keyup)="applyFilter($event.target.value, $event.key)"
+                   placeholder="{{'SEARCH_RECORDS' | translate}}">
+            <app-filter-help matSuffix mode="basic"></app-filter-help>
+            </mat-form-field>
+          <ng-container *ngIf="!loading && dataSource.filteredData.length > 0">
+            <mat-table class="entity-admin-table" #table matSort [dataSource]="dataSource">
+
+              <ng-container matColumnDef="sel">
+                <mat-header-cell *matHeaderCellDef>
+                  <mat-checkbox (change)="$event ? masterToggle() : null"
+                                [checked]="selection.hasValue() && isAllSelected()"
+                                [indeterminate]="selection.hasValue() && !isAllSelected()">
+                  </mat-checkbox>
+                </mat-header-cell>
+                <mat-cell *matCellDef="let element">
+                  <mat-checkbox (click)="$event.stopPropagation()"
+                                (change)="$event ? selection.toggle(element) : null"
+                                [checked]="selection.isSelected(element)">
+                  </mat-checkbox>
+                </mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="id">
+                <mat-header-cell mat-sort-header="id" *matHeaderCellDef>ID</mat-header-cell>
+                <mat-cell *matCellDef="let element" [matTooltip]="element.fid">{{element.fid}}</mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="name">
+                <mat-header-cell mat-sort-header="name" *matHeaderCellDef>{{'NAME' | translate}}</mat-header-cell>
+                <mat-cell *matCellDef="let element">{{element.name}}</mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="surname">
+                <mat-header-cell mat-sort-header="surname" *matHeaderCellDef>{{'SURNAME' | translate}}</mat-header-cell>
+                <mat-cell *matCellDef="let element">{{element.surname}}</mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="login">
+                <mat-header-cell mat-sort-header="login" *matHeaderCellDef>{{'LOGIN' | translate}}</mat-header-cell>
+                <mat-cell *matCellDef="let element">{{element.login}}</mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="loginCount">
+                <mat-header-cell mat-sort-header="loginCount"
+                                 *matHeaderCellDef>{{'LOGIN_COUNT' | translate}}</mat-header-cell>
+                <mat-cell *matCellDef="let element">
+                  <span *ngIf="element.loginCount != 0">{{element.loginCount}}</span>
+                  <span *ngIf="element.loginCount === 0">{{constants.DEFAULT_NO_VALUE_STRING}}</span>
+                </mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="lastLogin">
+                <mat-header-cell mat-sort-header="lastLogin"
+                                 *matHeaderCellDef>{{'LOGIN_LAST' | translate}}</mat-header-cell>
+                <mat-cell *matCellDef="let element">
+                  <span *ngIf="element.lastLogin != 0">{{dateFormat(element.lastLogin, 'DD/MM/YYYY HH:mm:ss')}}</span>
+                  <span *ngIf="element.lastLogin === 0">{{constants.DEFAULT_NO_VALUE_STRING}}</span>
+                </mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="role">
+                <mat-header-cell mat-sort-header="role" *matHeaderCellDef>{{'ROLE' | translate}}</mat-header-cell>
+                <mat-cell *matCellDef="let element">
+                  <a routerLink="/roles/{{element.role.id}}/view">{{element.role.type}}</a>
+                </mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="bases">
+                <mat-header-cell mat-sort-header="bases" *matHeaderCellDef>{{'BASES' | translate}}</mat-header-cell>
+                <mat-cell *matCellDef="let element">
+                  <span *ngIf="element.basesList.length === 0"
+                        style="color: red; font-weight: bold">{{element.basesList.length}}</span>
+                  <span *ngIf="element.basesList.length > 0">{{element.basesList.length}}</span>
+                </mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="status">
+                <mat-header-cell mat-sort-header="status" *matHeaderCellDef>{{'STATUS' | translate}}</mat-header-cell>
+                <mat-cell *matCellDef="let element">
+                  <span [class]="element.active ? 'status-circle bg-green' : 'status-circle bg-red'"> </span>
+                </mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="actions">
+                <mat-header-cell *matHeaderCellDef class="center-text">{{'ACTIONS' | translate}}</mat-header-cell>
+                <mat-cell *matCellDef="let element" class="center-text">
+                  <button
+                    [disabled]="!(hasPermission(constants.PERMISSION_ADMIN, user.role.permissions) || hasPermission(constants.PERMISSION_USERS_VIEW, user.role.permissions))"
+                    class="btn" style="margin-bottom: 0px;margin-right: 0px" matTooltip="{{'VIEW' | translate}}" [attr.aria-label]="'VIEW' | translate"
+                    (click)="view(element.id)"><i class="far fa-eye" aria-hidden="true"></i></button>
+                  <button
+                    [disabled]="!(hasPermission(constants.PERMISSION_ADMIN, user.role.permissions) || hasPermission(constants.PERMISSION_USERS_EDIT, user.role.permissions))"
+                    class="btn" style="margin-bottom: 0px;margin-right: 0px" matTooltip="{{'EDIT' | translate}}" [attr.aria-label]="'EDIT' | translate"
+                    (click)="edit(element.id)"><i class="fas fa-edit" aria-hidden="true"></i></button>
+                  <button
+                    [disabled]="!(hasPermission(constants.PERMISSION_ADMIN, user.role.permissions) || hasPermission(constants.PERMISSION_USERS_DELETE, user.role.permissions))"
+                    class="btn" style="margin-bottom: 0px;margin-right: 0px" matTooltip="{{'REMOVE' | translate}}" [attr.aria-label]="'REMOVE' | translate"
+                    (click)="beforeRemove(element.id, element.fid)"><i class="fas fa-trash-alt" aria-hidden="true"></i></button>
+                </mat-cell>
+              </ng-container>
+
+              <mat-header-row
+                *matHeaderRowDef="['sel', 'id', 'name', 'surname', 'login', 'loginCount', 'lastLogin', 'role','bases','status', 'actions']"></mat-header-row>
+              <mat-row
+                *matRowDef="let row; columns: ['sel', 'id', 'name', 'surname', 'login', 'loginCount', 'lastLogin', 'role', 'bases', 'status', 'actions']"></mat-row>
+            </mat-table>
+
+            <mat-paginator #paginator [length]="dataSource.data.length" [pageSize]="20" [pageSizeOptions]="[5, 10, 20]"
+                           showFirstLastButtons></mat-paginator>
+          </ng-container>
+          <ng-container *ngIf="!loading && dataSource.filteredData.length === 0">
+            <p>{{'NODATA' | translate}}</p>
+          </ng-container>
+          <ng-container *ngIf="loading">
+            <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

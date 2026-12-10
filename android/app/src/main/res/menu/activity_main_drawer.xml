@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+  <item android:id="@+id/action_work" android:icon="@drawable/cisvia_work" android:title="@string/action_work" />
+  <item android:id="@+id/action_pending" android:icon="@drawable/cisvia_pending" android:title="@string/action_pending" />
+  <item android:id="@+id/action_logout" android:icon="@drawable/cisvia_close" android:title="@string/action_logout" />
+</menu>

@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp" android:minHeight="120dp" android:background="@drawable/cisvia_card">
+  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/workId" android:textAppearance="@style/CisviaTitle" />
+  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/workStatus" android:textAppearance="@style/CisviaBody" android:layout_marginTop="10dp" />
+  <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/workDate" android:textAppearance="@style/CisviaLabel" android:layout_marginTop="12dp" />
+</LinearLayout>

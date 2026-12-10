@@ -1,0 +1,17 @@
+<div class="row">
+  <div class="col-md-12 col-sm-12 col-xs-12">
+    <div class="x_panel">
+      <div class="x_title">
+        <page-header title="{{ 'MAP' | translate}}" icon="fas fa-map-marked-alt"
+                     [actionButtons]="[]">
+        </page-header>
+        <ul class="nav navbar-right panel_toolbox"></ul>
+        <div class="clearfix"></div>
+      </div>
+      <div class="x_content">
+        <p *ngIf="mapError" role="alert">{{'MAP_LOAD_ERROR' | translate}}</p>
+        <div #myMap style="width: 100%; height: 800px;"></div>
+      </div>
+    </div>
+  </div>
+</div>

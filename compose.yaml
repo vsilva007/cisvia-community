@@ -1,0 +1,53 @@
+name: cisvia-community
+services:
+  db:
+    image: postgres:17-alpine@sha256:cc4e2396139bef278ab10859a6c70354cdf388d845381a01ca0aadce12f104c0
+    environment:
+      POSTGRES_DB: cisvia
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Ejecuta python3 tools/manage.py init}
+      DB_PASSWORD: ${DB_PASSWORD:?Falta .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./deploy/init-db.sh:/docker-entrypoint-initdb.d/10-cisvia.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d cisvia"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+  server:
+    build:
+      context: .
+      dockerfile: deploy/server.Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/cisvia
+      DB_PASSWORD: ${DB_PASSWORD:?Falta .env}
+      APPLICATION_SECRET: ${APPLICATION_SECRET:?Falta .env}
+      APPLICATION_HOST: ${APPLICATION_HOST:-localhost}
+      SESSION_SECURE: ${SESSION_SECURE:-false}
+      GOOGLE_MAPS_BROWSER_API_KEY: ${GOOGLE_MAPS_BROWSER_API_KEY:-}
+      BING_MAPS_API_KEY: ${BING_MAPS_API_KEY:-}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9000/status/planning.json"]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 12
+  web:
+    build:
+      context: .
+      dockerfile: deploy/web.Dockerfile
+    depends_on:
+      server:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+volumes:
+  pgdata:

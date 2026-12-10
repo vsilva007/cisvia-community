@@ -1,0 +1,200 @@
+<div class="row">
+  <div class="col-md-12 col-sm-12 col-xs-12">
+    <div class="x_panel">
+      <div class="x_title">
+        <page-header title="{{ 'SUMMARY' | translate}}" icon="fas fa-stream"
+                     [actionButtons]="[
+                      {label: 'EXPORT' | translate, icon: 'fas fa-file-export', action: 'export', enabled: hasPermission(constants.PERMISSION_REPORTS_HOME, user.role.permissions)},
+                      {label: 'BACK' | translate, icon: 'fas fa-chevron-left', action: 'back', enabled: hasPermission(constants.PERMISSION_REPORTS_HOME, user.role.permissions)}
+                     ]" (onAction)="doMenuAction($event)">
+        </page-header>
+        <ul class="nav navbar-right panel_toolbox"></ul>
+        <div class="clearfix"></div>
+      </div>
+      <div class="x_content">
+        <div class="mat-elevation-z8">
+
+          <div data-parsley-validate class="form-inline form-label-left" style="margin: 0em 1.2em">
+            <form class="col-md-6 col-sm-6 col-xs-12 col-md-push-3 col-sm-push-3" [formGroup]="form">
+
+              <div class="form-group" style="margin-top: 1em; margin-left: 2em">
+                <label class="control-label col-md-6 col-sm-6 col-xs-12" style="margin-top: 1em"
+                       for="datadata">{{'DATE_SUMMARY' | translate}}
+                </label>
+                <div class="col-md-6 col-sm-6 col-xs-12">
+                  <!--                  <mat-form-field style="width: 100%;">-->
+                  <!--                    <mat-select id="data" formControlName="data" placeholder="{{'DATE' | translate}}" (selectionChange)="revalidateField('data')">-->
+                  <!--                      <mat-option *ngFor="let summaryDate of summaryDates" value="{{summaryDate}}">{{dateFormat(summaryDate, 'DD/MM/YYYY')}}</mat-option>-->
+                  <!--                    </mat-select>-->
+                  <!--                  </mat-form-field>-->
+
+                  <!--                  <input [owlDateTimeFilter]="myFilter" [owlDateTimeTrigger]="dt" [owlDateTime]="dt">-->
+                  <!--                  <owl-date-time #dt></owl-date-time>-->
+
+                  <mat-form-field style="width: 100%;">
+                    <input matInput id="datadata" [owlDateTimeFilter]="myFilter"
+                           [owlDateTime]="dt" [owlDateTimeTrigger]="dt" #owlDate
+                           formControlName="data" placeholder="{{'DATE' | translate}}"
+                           autocomplete="off" (click)="revalidateField('data')"/>
+                    <span matTextSuffix><i class="fas fa-calendar-alt" aria-hidden="true"></i></span>
+                  </mat-form-field>
+                  <owl-date-time #dt [pickerMode]="'dialog'" [pickerType]="'calendar'"
+                                 [firstDayOfWeek]="1"></owl-date-time>
+
+                  <span class="help-error-block" [hidden]="!errors.data.error">{{errors.data.errorTag | translate}}</span>
+                </div>
+              </div>
+
+              <div class="form-group" style="margin-top: 1em; margin-left: 2em">
+                <div class="col-md-12 col-sm-12 col-xs-12 col-md-offset-6">
+                  <button type="button" class="btn btn-success submit"
+                          (click)="submitForm()">{{'LOAD' | translate}}</button>
+                </div>
+              </div>
+              <div class="form-group" style="margin-top: 1em">
+                <div class="col-md-12 col-sm-12 col-xs-12 col-md-offset-3">
+                  <button type="button" class="btn btn-default submit"
+                          (click)="resetForm()">{{'RESET' | translate}}</button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <mat-divider></mat-divider>
+
+          <mat-form-field style="width: 100%; margin-top: 1em">
+<span matPrefix class="filter-search-icon"><i class="fas fa-search" aria-hidden="true"></i></span>
+            <input matInput [(ngModel)]="filterInputValue" (keyup)="applyFilter($event.target.value, $event.key)"
+                   placeholder="{{'SEARCH_RECORDS' | translate}}">
+            <app-filter-help matSuffix mode="date"></app-filter-help>
+            </mat-form-field>
+
+          <div *ngIf="!loading" style="margin: 1em 1em">
+            <label class="control-label">{{'REPORTS_FOUND_SHOW' | translate : {
+              value1: summaryList.length,
+              value2: dataSource.data.length
+            } }}
+              <a style="cursor: pointer" (click)="loadAll()">{{'LOAD_ALL' | translate}}</a>
+            </label>
+          </div>
+
+          <ng-container *ngIf="!loading && dataSource.filteredData.length > 0">
+            <p-table #dataTable [value]="dataSource.data" [rows]="10" [paginator]="true"
+                     responsiveLayout="scroll"
+                     [pageLinks]="5" [rowsPerPageOptions]="[5,10,20]"
+            >
+              <ng-template pTemplate="header">
+                <tr>
+                  <th style="width: 12%" [pSortableColumn]="'base'">
+                    {{'BASE' | translate}}
+                    <p-sortIcon [field]="'base'"></p-sortIcon>
+                  </th>
+                  <th style="width: 7%" [pSortableColumn]="'licensePlate'">
+                    {{'LICENSE_PLATE' | translate}}
+                    <p-sortIcon [field]="'licensePlate'"></p-sortIcon>
+                  </th>
+                  <th style="width: 4%" [pSortableColumn]="'countDeliveryNoteGeo'">
+                    {{'GEO_DELIVERY_NOTE' | translate}}
+                    <p-sortIcon [field]="'countDeliveryNoteGeo'"></p-sortIcon>
+                  </th>
+                  <th style="width: 4%" [pSortableColumn]="'countDeliveryNoteNoGeo'">
+                    {{'NOGEO_DELIVERY_NOTE' | translate}}
+                    <p-sortIcon [field]="'countDeliveryNoteNoGeo'"></p-sortIcon>
+                  </th>
+                  <th style="width: 4%" [pSortableColumn]="'statusValid'">
+                    {{'STATUS_VALID' | translate}}
+                    <p-sortIcon [field]="'statusValid'"></p-sortIcon>
+                  </th>
+                  <th style="width: 4%" [pSortableColumn]="'statusNoDeliveryNote'">
+                    {{'STATUS_NODELIVERYNOTE2' | translate}}
+                    <p-sortIcon [field]="'statusNoDeliveryNote'"></p-sortIcon>
+                  </th>
+                  <th style="width: 4%" [pSortableColumn]="'statusBadTruck'">
+                    {{'STATUS_BADTRUCK2' | translate}}
+                    <p-sortIcon [field]="'statusBadTruck'"></p-sortIcon>
+                  </th>
+                  <th style="width: 4%" [pSortableColumn]="'statusError'">
+                    {{'STATUS_ERROR' | translate}}
+                    <p-sortIcon [field]="'statusError'"></p-sortIcon>
+                  </th>
+                  <th style="width: 4%" [pSortableColumn]="'dif'">
+                    {{'DIFFERENCE' | translate}}
+                    <p-sortIcon [field]="'dif'"></p-sortIcon>
+                  </th>
+                  <th style="width: 5%; text-align: center">
+                    {{'ACTIONS' | translate}}
+                  </th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-element>
+                <tr>
+                  <td
+                    [ngStyle]="element.countDeliveryNoteGeo+element.countDeliveryNoteNoGeo === 0 ? {'background' : 'lightgrey'} : {}">
+                    <span>{{element.base ? element.base : constants.DEFAULT_NO_VALUE_STRING}}</span>
+                  </td>
+
+                  <td
+                    [ngStyle]="element.countDeliveryNoteGeo+element.countDeliveryNoteNoGeo === 0 ? {'background' : 'lightgrey'} : {}">
+                    <span>{{element.licensePlate}}</span>
+                  </td>
+
+                  <td
+                    [ngStyle]="element.countDeliveryNoteGeo+element.countDeliveryNoteNoGeo === 0 ? {'background' : 'lightgrey'} : {}">
+                    <span>{{element.countDeliveryNoteGeo}}</span>
+                  </td>
+
+                  <td
+                    [ngStyle]="element.countDeliveryNoteGeo+element.countDeliveryNoteNoGeo === 0 ? {'background' : 'lightgrey'} : {}">
+                    <span>{{element.countDeliveryNoteNoGeo}}</span>
+                  </td>
+
+                  <td
+                    [ngStyle]="element.countDeliveryNoteGeo+element.countDeliveryNoteNoGeo === 0 ? {'background' : 'lightgrey'} : {}">
+                    <span>{{element.statusValid}}</span>
+                  </td>
+
+                  <td
+                    [ngStyle]="element.countDeliveryNoteGeo+element.countDeliveryNoteNoGeo === 0 ? {'background' : 'lightgrey'} : {}">
+                    <span>{{element.statusNoDeliveryNote}}</span>
+                  </td>
+
+                  <td
+                    [ngStyle]="element.countDeliveryNoteGeo+element.countDeliveryNoteNoGeo === 0 ? {'background' : 'lightgrey'} : {}">
+                    <span>{{element.statusBadTruck}}</span>
+                  </td>
+
+                  <td
+                    [ngStyle]="element.countDeliveryNoteGeo+element.countDeliveryNoteNoGeo === 0 ? {'background' : 'lightgrey'} : {}">
+                    <span>{{element.statusError}}</span>
+                  </td>
+
+                  <td
+                    [ngStyle]="element.countDeliveryNoteGeo+element.countDeliveryNoteNoGeo === 0 ? {'background' : 'lightgrey'} : {}">
+                    <span>{{element.dif}}</span>
+                  </td>
+
+                  <td class="center-text">
+                    <button [disabled]="!(hasPermission(constants.PERMISSION_REPORTS_HOME, user.role.permissions))"
+                            class="btn" style="margin-bottom: 0px;margin-right: 0px"
+                            [matTooltip]="'VIEW_ON_REPORT' | translate" (click)="view(element)"><i
+                      class="fas fa-eye" aria-hidden="true"></i></button>
+                  </td>
+
+                </tr>
+              </ng-template>
+            </p-table>
+
+          </ng-container>
+          <ng-container *ngIf="!loading && dataSource.filteredData.length === 0">
+            <div style="margin: 1em 1em">
+              <b>{{'NODATA' | translate}}</b>
+            </div>
+          </ng-container>
+          <ng-container *ngIf="loading">
+            <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

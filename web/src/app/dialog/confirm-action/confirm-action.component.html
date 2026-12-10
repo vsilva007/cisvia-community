@@ -1,0 +1,15 @@
+<div class="cisvia-dialog">
+  <header class="cisvia-dialog-heading">
+    <span class="dialog-symbol dialog-symbol-danger"><i class="fas fa-trash-alt" aria-hidden="true"></i></span>
+    <h2 mat-dialog-title>{{'ABOUT_TO' | translate : {value1: verb, value2: ids.length, value3: entity} }}</h2>
+  </header>
+  <mat-dialog-content>
+    <div class="selector" infiniteScroll [infiniteScrollDistance]="1" [infiniteScrollThrottle]="50" [infiniteScrollContainer]="baseSelector" [fromRoot]="true" (scrolled)="onScroll()">
+      <ul class="dialog-entity-list"><li *ngFor="let fid of showedFids">{{fid}}</li></ul>
+    </div>
+  </mat-dialog-content>
+  <mat-dialog-actions>
+    <button type="button" class="btn btn-default" (click)="discard()" cdkFocusInitial>{{'CANCEL' | translate}}</button>
+    <button type="button" class="btn btn-danger" (click)="confirm()"><i class="fas fa-trash-alt" aria-hidden="true"></i>{{'CONFIRM' | translate}}</button>
+  </mat-dialog-actions>
+</div>

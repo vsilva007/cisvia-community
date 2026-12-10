@@ -1,0 +1,49 @@
+<div class="row">
+  <div class="col-md-12 col-sm-12 col-xs-12">
+    <div class="x_panel">
+      <div class="x_title">
+        <page-header title="{{ 'VIEW_CAES' | translate}}" icon="fas fa-eye"></page-header>
+        <ul class="nav navbar-right panel_toolbox"></ul>
+        <div class="clearfix"></div>
+      </div>
+      <div class="x_content">
+        <ng-container *ngIf="loading">
+          <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+        </ng-container>
+        <ng-container *ngIf="!loading">
+          <div class="form-horizontal form-label-left">
+
+            <div class="form-group">
+              <label class="control-label col-md-3 col-sm-3 col-xs-12" for="num">{{'NUM' | translate}}
+              </label>
+              <div class="col-md-6 col-sm-6 col-xs-12">
+                <mat-form-field style="width: 100%;" floatLabel="auto">
+                  <input matInput id="num" type="text" maxlength="40" placeholder="{{'NUM' | translate}}" disabled
+                         value="{{cae.num}}"/>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="control-label col-md-3 col-sm-3 col-xs-12" for="name">{{'NAME' | translate}}
+              </label>
+              <div class="col-md-6 col-sm-6 col-xs-12">
+                <mat-form-field style="width: 100%;" floatLabel="auto">
+                  <input matInput id="name" type="text" maxlength="40" placeholder="{{'NAME' | translate}}" disabled
+                         value="{{cae.name}}"/>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="ln_solid"></div>
+            <div class="form-group">
+              <div class="col-md-6 col-sm-6 col-xs-12 col-md-offset-3">
+                <button type="button" class="btn btn-default submit" (click)="cancel()">{{'BACK' | translate}}</button>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,161 @@
+<div (keypress)="onKeypress($event)">
+  <div class="x_panel">
+    <div class="x_title">
+      <div class="title_left">
+        <h3>
+          <i class="fas fa-edit" aria-hidden="true"></i> {{'EDIT_WORK_ORDERS' | translate}}
+        </h3>
+      </div>
+    </div>
+    <mat-dialog-content style="max-height: 40em">
+      <ng-container *ngIf="!loading">
+        <div class="x_content">
+          <form [formGroup]="form">
+
+            <div data-parsley-validate class="form-horizontal form-label-left" style="margin-top: 1em">
+              <div class="form-group">
+                <label class="control-label col-md-3 col-sm-3 col-xs-12" for="user">{{'USER' | translate}} <span
+                  class="required">*</span>
+                </label>
+                <div class="col-md-9 col-sm-9 col-xs-12">
+                  <mat-form-field style="width: 100%;">
+                    <input matInput id="user" type="text" placeholder="{{'USER' | translate}}" formControlName="user"
+                           (click)="revalidateField('user'); startFilter()" [matAutocomplete]="auto"
+                    >
+                    <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFn.bind(this)"
+                                      (optionSelected)="userChange($event)">
+                      <mat-option *ngFor="let user of filteredUsers | async"
+                                  [value]="user.id">{{user.name + ' ' + user.surname}}</mat-option>
+                    </mat-autocomplete>
+                  </mat-form-field>
+                  <span class="help-error-block" [hidden]="!errors.user.error">{{errors.user.errorTag | translate}}</span>
+                </div>
+              </div>
+            </div>
+
+            <div data-parsley-validate class="form-horizontal form-label-left" style="margin-top: 1em">
+              <div class="form-group">
+                <label class="control-label col-md-3 col-sm-3 col-xs-12" for="shour">{{'HOUR_START' | translate}} *
+                </label>
+                <div class="col-md-9 col-sm-9 col-xs-12">
+                  <mat-form-field style="width: 100%;">
+                    <input matInput id="shour" [owlDateTime]="dt" [owlDateTimeTrigger]="dt"
+                           formControlName="shour" placeholder="{{'HOUR_START' | translate}}" autocomplete="off"
+                           [(ngModel)]="startDate"
+                           (click)="revalidateField('shour'); revalidateField('hourError'); revalidateField('hourMismatch')"
+                           (dateTimeChange)="hourChange()"/>
+                    <span matTextSuffix><i class="fas fa-calendar-alt" aria-hidden="true"></i></span>
+                  </mat-form-field>
+                  <owl-date-time #dt [pickerMode]="'popup'" [pickerType]="'timer'" [startAt]="startDate"
+                                 [firstDayOfWeek]="1"></owl-date-time>
+                  <span class="help-error-block" [hidden]="!errors.shour.error">{{errors.shour.errorTag | translate}}</span>
+                </div>
+              </div>
+            </div>
+
+            <div data-parsley-validate class="form-horizontal form-label-left" style="margin-top: 1em">
+              <div class="form-group">
+                <label class="control-label col-md-3 col-sm-3 col-xs-12" for="ehour">{{'HOUR_END' | translate}} *
+                </label>
+                <div class="col-md-9 col-sm-9 col-xs-12">
+                  <mat-form-field style="width: 100%;">
+                    <input matInput id="ehour" [owlDateTime]="dt2" [owlDateTimeTrigger]="dt2"
+                           formControlName="ehour" placeholder="{{'HOUR_END' | translate}}" autocomplete="off"
+                           [(ngModel)]="endDate"
+                           (click)="revalidateField('ehour'); revalidateField('hourError'); revalidateField('hourMismatch')"
+                           (dateTimeChange)="hourChange()"/>
+                    <span matTextSuffix><i class="fas fa-calendar-alt" aria-hidden="true"></i></span>
+                  </mat-form-field>
+                  <owl-date-time #dt2 [pickerMode]="'popup'" [pickerType]="'timer'" [startAt]="endDate"
+                                 [firstDayOfWeek]="1"></owl-date-time>
+                  <span class="help-error-block" [hidden]="!errors.ehour.error">{{errors.ehour.errorTag | translate}}</span>
+                </div>
+              </div>
+            </div>
+
+            <div *ngIf="errors.hourError.error" data-parsley-validate class="form-horizontal form-label-left"
+                 style="margin-top: 1em">
+              <div class="form-group">
+                <label class="control-label col-md-3 col-sm-3 col-xs-12">
+                </label>
+                <div class="col-md-9 col-sm-9 col-xs-12">
+                  <span class="help-error-block" [hidden]="!errors.hourError.error">{{errors.hourError.errorTag | translate}}</span>
+                </div>
+              </div>
+            </div>
+
+            <div *ngIf="errors.hourMismatch.error" data-parsley-validate class="form-horizontal form-label-left"
+                 style="margin-top: 1em">
+              <div class="form-group">
+                <label class="control-label col-md-3 col-sm-3 col-xs-12">
+                </label>
+                <div class="col-md-9 col-sm-9 col-xs-12">
+                  <span class="help-error-block"
+                        [hidden]="!errors.hourMismatch.error">{{errors.hourMismatch.errorTag | translate}}</span>
+                </div>
+              </div>
+            </div>
+
+            <div
+              *ngIf="!isPlanningParcialEditable(planning) && planningForUserAndDate && planningForUserAndDate.length > 1"
+              class="form-horizontal form-label-left">
+              <div class="form-group">
+                <label style="color: grey" class="col-md-6 col-sm-6 col-xs-12 col-md-push-2 col-sm-push-2">
+                  <i class="fas fa-exclamation-circle" aria-hidden="true"></i> {{'PRIORITY_ALERT' | translate}}
+                </label>
+              </div>
+            </div>
+            <div
+              *ngIf="!isPlanningParcialEditable(planning) && planningForUserAndDate && planningForUserAndDate.length > 1"
+              data-parsley-validate class="form-horizontal form-label-left" style="margin-top: 1em">
+              <div class="form-group">
+                <label class="control-label col-md-3 col-sm-3 col-xs-12" for="priority">{{'PRIORITY' | translate}} *
+                </label>
+                <div class="col-md-9 col-sm-9 col-xs-12">
+                  <p-orderList id="priority" [value]="planningForUserAndDate" controlsPosition="right">
+                    <ng-template let-planning pTemplate="item">
+                      <div [style.color]="evalTextColor(planning)" class="ui-helper-clearfix">
+                        <ul style="list-style-type: none; padding: 0px">
+                          <li><span>{{planning.fid}}</span></li>
+                          <li *ngIf="planning.order">
+                            <span *ngFor="let client of planning.order.clients">
+                              <p class="p-no-margin">
+                                {{printClient(client)}}
+                              </p>
+                            </span>
+                          </li>
+                          <li *ngIf="planning.tsStart">
+                            <span>
+                              <span style="color: lightgrey;">{{'DATE_START' | translate}}: </span>
+                              <span
+                                style="margin-left: .3em">{{dateFormat(planning.tsStart, 'DD/MM/YYYY HH:mm:ss')}}</span>
+                            </span>
+                          </li>
+                          <li *ngIf="planning.tsEnd">
+                            <span>
+                              <span style="color: lightgrey;">{{'DATE_END' | translate}}: </span>
+                              <span
+                                style="margin-left: 1.5em">{{dateFormat(planning.tsEnd, 'DD/MM/YYYY HH:mm:ss')}}</span>
+                            </span>
+                          </li>
+                        </ul>
+                      </div>
+                    </ng-template>
+                  </p-orderList>
+                </div>
+              </div>
+            </div>
+
+          </form>
+        </div>
+        <div class="center-text dialog-actions">
+          <button type="button" (click)="confirm()" class="btn btn-primary"><i class="fas fa-check" aria-hidden="true"></i> {{'CONFIRM' | translate}}</button>
+          <button type="button" (click)="discard()" class="btn btn-default"><i class="fas fa-ban" aria-hidden="true"></i> {{'DISCARD' | translate}}</button>
+        </div>
+      </ng-container>
+      <ng-container *ngIf="loading">
+        <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+      </ng-container>
+    </mat-dialog-content>
+  </div>
+</div>

@@ -1,0 +1,220 @@
+# Routes
+# This file defines all application routes (Higher priority routes first)
+# ~~~~
+
+# Map static resources from the /public folder to the /assets URL path
+GET           /assets/*file                                      controllers.Assets.versioned(path="/public", file: Asset)
+GET           /status/*file                                      controllers.Assets.versioned(path="/public/status", file: Asset)
+GET           /permission/*file                                  controllers.Assets.versioned(path="/public/permissions", file: Asset)
+GET           /constants/*file                                   controllers.Assets.versioned(path="/public/constants", file: Asset)
+
+GET           /configuration/maps                               dev.smartstudio.cisvia.controllers.ConfigurationController.maps()
+
+
+#DATA
+
+#LOCK
+GET           /lock                                              dev.smartstudio.cisvia.controllers.LockController.findAll()
+
+#USER
+GET           /user                                              dev.smartstudio.cisvia.controllers.UserController.findAll()
+GET           /userForBase/:baseId                               dev.smartstudio.cisvia.controllers.UserController.findAllForBase(baseId: java.util.UUID)
+GET           /driver                                            dev.smartstudio.cisvia.controllers.UserController.findDrivers()
+GET           /user/:id                                          dev.smartstudio.cisvia.controllers.UserController.find(id: java.util.UUID)
+GET           /user/refresh/:id                                  dev.smartstudio.cisvia.controllers.UserController.refresh(id: java.util.UUID)
+POST          /user                                              dev.smartstudio.cisvia.controllers.UserController.create()
+PUT           /user                                              dev.smartstudio.cisvia.controllers.UserController.update()
+POST          /login                                             dev.smartstudio.cisvia.controllers.UserController.login()
+DELETE        /user/:id                                          dev.smartstudio.cisvia.controllers.UserController.delete(id: java.util.UUID)
+
+#ROLE
+GET           /role                                              dev.smartstudio.cisvia.controllers.RoleController.findAll()
+GET           /role/:id                                          dev.smartstudio.cisvia.controllers.RoleController.find(id: java.util.UUID)
+POST          /role                                              dev.smartstudio.cisvia.controllers.RoleController.create()
+PUT           /role                                              dev.smartstudio.cisvia.controllers.RoleController.update()
+DELETE        /role/:id                                          dev.smartstudio.cisvia.controllers.RoleController.delete(id: java.util.UUID)
+
+#PERMISSION
+GET           /permission                                        dev.smartstudio.cisvia.controllers.PermissionController.findAll()
+GET           /permission/:id                                    dev.smartstudio.cisvia.controllers.PermissionController.find(id: java.util.UUID)
+
+#LOCATION
+GET           /location                                          dev.smartstudio.cisvia.controllers.LocationController.findAll()
+GET           /location/:id                                      dev.smartstudio.cisvia.controllers.LocationController.find(id: java.util.UUID)
+
+#CLIENT
+GET           /client                                            dev.smartstudio.cisvia.controllers.ClientController.findAll()
+GET           /clientForUser/:userId                             dev.smartstudio.cisvia.controllers.ClientController.findAllForUser(userId: java.util.UUID)
+GET           /clientForBase/:baseId                             dev.smartstudio.cisvia.controllers.ClientController.findAllForBase(baseId: java.util.UUID)
+GET           /client/:id                                        dev.smartstudio.cisvia.controllers.ClientController.find(id: java.util.UUID)
+GET           /clientByCif/:id/:cif                              dev.smartstudio.cisvia.controllers.ClientController.validCif(id: String, cif: String)
+POST          /client                                            dev.smartstudio.cisvia.controllers.ClientController.create()
+PUT           /client                                            dev.smartstudio.cisvia.controllers.ClientController.update()
+DELETE        /client/:id                                        dev.smartstudio.cisvia.controllers.ClientController.delete(id: String)
+
+#PRODUCT
+GET           /product                                           dev.smartstudio.cisvia.controllers.ProductController.findAll()
+GET           /product/:id                                       dev.smartstudio.cisvia.controllers.ProductController.find(id: java.util.UUID)
+POST          /product                                           dev.smartstudio.cisvia.controllers.ProductController.create()
+PUT           /product                                           dev.smartstudio.cisvia.controllers.ProductController.update()
+DELETE        /product/:id                                       dev.smartstudio.cisvia.controllers.ProductController.delete(id: java.util.UUID)
+
+#ORDER
+GET           /orderForDate/:timestamp                           dev.smartstudio.cisvia.controllers.OrderController.findForDate(timestamp: Long)
+POST          /orderHistoryForUser                               dev.smartstudio.cisvia.controllers.OrderController.findHistorifiedForUser()
+POST          /orderForUser                                      dev.smartstudio.cisvia.controllers.OrderController.findAllForUser()
+GET           /order/assignable/:userId                          dev.smartstudio.cisvia.controllers.OrderController.findAssignable(userId: java.util.UUID)
+GET           /order/schedulable/:userId                         dev.smartstudio.cisvia.controllers.OrderController.findSchedulable(userId: java.util.UUID)
+GET           /order/:id                                         dev.smartstudio.cisvia.controllers.OrderController.find(id: java.util.UUID)
+POST          /order/evalProductQuantities                       dev.smartstudio.cisvia.controllers.OrderController.evaluateProductQuantities(orderId: java.util.UUID)
+POST          /order                                             dev.smartstudio.cisvia.controllers.OrderController.create()
+PUT           /order                                             dev.smartstudio.cisvia.controllers.OrderController.update()
+PUT           /order/dehistorize/:id                             dev.smartstudio.cisvia.controllers.OrderController.dehistorizes(id: java.util.UUID)
+DELETE        /order/:id                                         dev.smartstudio.cisvia.controllers.OrderController.delete(id: java.util.UUID)
+
+#PROVIDER
+GET           /provider                                          dev.smartstudio.cisvia.controllers.ProviderController.findAll()
+GET           /provider/:id                                      dev.smartstudio.cisvia.controllers.ProviderController.find(id: java.util.UUID)
+POST          /provider                                          dev.smartstudio.cisvia.controllers.ProviderController.create()
+PUT           /provider                                          dev.smartstudio.cisvia.controllers.ProviderController.update()
+DELETE        /provider/:id                                      dev.smartstudio.cisvia.controllers.ProviderController.delete(id: java.util.UUID)
+
+#CHARGE ORDER
+#GET            /chargeOrder                        dev.smartstudio.cisvia.controllers.ChargeOrderController.findNoHistorified()
+POST          /chargeOrderHistoryForUser                         dev.smartstudio.cisvia.controllers.ChargeOrderController.findHistorifiedForUser()
+POST          /chargeOrderForUser                                dev.smartstudio.cisvia.controllers.ChargeOrderController.findAllForUser()
+GET           /chargeOrder/assignable/:userId                    dev.smartstudio.cisvia.controllers.ChargeOrderController.findAssignable(userId: java.util.UUID)
+GET           /chargeOrder/:id                                   dev.smartstudio.cisvia.controllers.ChargeOrderController.find(id: java.util.UUID)
+GET           /chargeOrder/forOrder/:id                          dev.smartstudio.cisvia.controllers.ChargeOrderController.findWithOrderId(id: java.util.UUID)
+POST          /chargeOrder                                       dev.smartstudio.cisvia.controllers.ChargeOrderController.create()
+PUT           /chargeOrder                                       dev.smartstudio.cisvia.controllers.ChargeOrderController.update()
+PUT           /chargeOrder/:id/detachOrder                       dev.smartstudio.cisvia.controllers.ChargeOrderController.detachOrder(id: java.util.UUID)
+PUT           /chargeOrder/:id/notes                             dev.smartstudio.cisvia.controllers.ChargeOrderController.updateNotes(id: java.util.UUID, value: String)
+PUT           /chargeOrder/:id/modality                          dev.smartstudio.cisvia.controllers.ChargeOrderController.updateModality(id: java.util.UUID, value: String)
+PUT           /chargeOrder/:id/expiration                        dev.smartstudio.cisvia.controllers.ChargeOrderController.updateExpiration(id: java.util.UUID, value: Long)
+PUT           /chargeOrder/:id/optimal                           dev.smartstudio.cisvia.controllers.ChargeOrderController.updateOptimal(id: java.util.UUID, value: Long)
+PUT           /chargeOrder/:id/priority                          dev.smartstudio.cisvia.controllers.ChargeOrderController.updatePriority(id: java.util.UUID, value: Integer)
+PUT           /chargeOrder/:id/prices                            dev.smartstudio.cisvia.controllers.ChargeOrderController.updatePrices(id: java.util.UUID)
+PUT           /chargeOrder/lock                                  dev.smartstudio.cisvia.controllers.ChargeOrderController.lock()
+PUT           /chargeOrder/expires                               dev.smartstudio.cisvia.controllers.ChargeOrderController.expires()
+PUT           /chargeOrder/dehistorize/:id                       dev.smartstudio.cisvia.controllers.ChargeOrderController.dehistorizes(id: java.util.UUID)
+DELETE        /chargeOrder/:id                                   dev.smartstudio.cisvia.controllers.ChargeOrderController.delete(id: java.util.UUID)
+
+#TERMINAL
+GET           /terminal                                          dev.smartstudio.cisvia.controllers.TerminalController.findAll()
+GET           /terminal/:id                                      dev.smartstudio.cisvia.controllers.TerminalController.find(id: java.util.UUID)
+POST          /terminal                                          dev.smartstudio.cisvia.controllers.TerminalController.create()
+PUT           /terminal                                          dev.smartstudio.cisvia.controllers.TerminalController.update()
+DELETE        /terminal/:id                                      dev.smartstudio.cisvia.controllers.TerminalController.delete(id: java.util.UUID)
+
+#CAE
+GET           /cae                                               dev.smartstudio.cisvia.controllers.CaeController.findAll()
+GET           /cae/:id                                           dev.smartstudio.cisvia.controllers.CaeController.find(id: java.util.UUID)
+POST          /cae                                               dev.smartstudio.cisvia.controllers.CaeController.create()
+PUT           /cae                                               dev.smartstudio.cisvia.controllers.CaeController.update()
+DELETE        /cae/:id                                           dev.smartstudio.cisvia.controllers.CaeController.delete(id: java.util.UUID)
+
+#PLANNING
+#GET            /planning                                           dev.smartstudio.cisvia.controllers.PlanningController.findNoHistorified()
+GET           /planning/quantities/:id                           dev.smartstudio.cisvia.controllers.PlanningController.findQuantitiesForPlanning(id: java.util.UUID)
+POST          /planningHistoryForUser                            dev.smartstudio.cisvia.controllers.PlanningController.findHistorifiedForUser()
+POST          /planningForUser                                   dev.smartstudio.cisvia.controllers.PlanningController.findAllForUser()
+GET           /planningForDriverAndDate/:driverId/:date          dev.smartstudio.cisvia.controllers.PlanningController.findPriorizableForDriverAndDate(driverId: java.util.UUID, date: Long)
+GET           /planningForGroupAndDate/:groupName/:date          dev.smartstudio.cisvia.controllers.PlanningController.findPriorizableForGroupAndDate(groupName: String, date: Long)
+GET           /planning/:id                                      dev.smartstudio.cisvia.controllers.PlanningController.find(id: java.util.UUID)
+POST          /planning                                          dev.smartstudio.cisvia.controllers.PlanningController.create()
+PUT           /planning/priority                                 dev.smartstudio.cisvia.controllers.PlanningController.updatePriority()
+PUT           /planning/change                                   dev.smartstudio.cisvia.controllers.PlanningController.updateUserOrDates()
+PUT           /planning/complete/:id                             dev.smartstudio.cisvia.controllers.PlanningController.complete(id: java.util.UUID)
+PUT           /planning/dehistorize/:id                          dev.smartstudio.cisvia.controllers.PlanningController.dehistorizes(id: java.util.UUID)
+PUT           /planning/:id/:status                              dev.smartstudio.cisvia.controllers.PlanningController.updateStatus(id: java.util.UUID, status: Integer)
+PUT           /planning/:id/:status/:userId                      dev.smartstudio.cisvia.controllers.PlanningController.updateStatusWithUser(id: java.util.UUID, status: Integer, userId: java.util.UUID)
+DELETE        /planning/:id                                      dev.smartstudio.cisvia.controllers.PlanningController.delete(id: java.util.UUID)
+GET           /planningToApprove/:userId                         dev.smartstudio.cisvia.controllers.PlanningController.findPlanningToApproveForUser(userId: java.util.UUID)
+GET           /planningToExecute/:userId                         dev.smartstudio.cisvia.controllers.PlanningController.findPlanningToExecuteForUser(userId: java.util.UUID)
+POST          /planning/historify/:date                          dev.smartstudio.cisvia.controllers.PlanningController.historify(date: Long)
+
+#PLANNING TASK
+GET           /planningTask                                      dev.smartstudio.cisvia.controllers.PlanningTaskController.findWithPlanningId(planningId: java.util.UUID)
+GET           /planningTasks                                     dev.smartstudio.cisvia.controllers.PlanningTaskController.findAll()
+GET           /planningTask/:id                                  dev.smartstudio.cisvia.controllers.PlanningTaskController.find(id: java.util.UUID)
+POST          /planningTask                                      dev.smartstudio.cisvia.controllers.PlanningTaskController.create()
+PUT           /planningTask/:id/:status                          dev.smartstudio.cisvia.controllers.PlanningTaskController.updateStatus(id: java.util.UUID, status: Integer)
+PUT           /planningTask/:id/:status/:quantity/:userId        dev.smartstudio.cisvia.controllers.PlanningTaskController.updateStatusWithQuantityAndUser(id: java.util.UUID, status: Integer, quantity: Double, userId: java.util.UUID)
+DELETE        /planningTask/:id                                  dev.smartstudio.cisvia.controllers.PlanningTaskController.delete(id: java.util.UUID)
+
+#PLANNING TASK INCIDENCE
+GET           /planningTaskIncidence                             dev.smartstudio.cisvia.controllers.PlanningTaskIncidenceController.findWithPlanningTaskId(planningTaskId: java.util.UUID)
+GET           /planningTaskIncidences                            dev.smartstudio.cisvia.controllers.PlanningTaskIncidenceController.findAll()
+GET           /planningTaskIncidence/:id                         dev.smartstudio.cisvia.controllers.PlanningTaskIncidenceController.find(id: java.util.UUID)
+POST          /planningTaskIncidence                             dev.smartstudio.cisvia.controllers.PlanningTaskIncidenceController.create()
+DELETE        /planningTaskIncidence/:id                         dev.smartstudio.cisvia.controllers.PlanningTaskIncidenceController.delete(id: java.util.UUID)
+
+#LOCATION
+GET           /location                                          dev.smartstudio.cisvia.controllers.LocationController.findAll()
+GET           /locationForUser/:userId                           dev.smartstudio.cisvia.controllers.LocationController.findAllForUser(userId: java.util.UUID)
+GET           /locationForBase/:baseId                           dev.smartstudio.cisvia.controllers.LocationController.findAllForBase(baseId: java.util.UUID)
+GET           /location/:id                                      dev.smartstudio.cisvia.controllers.LocationController.find(id: java.util.UUID)
+POST          /location                                          dev.smartstudio.cisvia.controllers.LocationController.create()
+PUT           /location                                          dev.smartstudio.cisvia.controllers.LocationController.update()
+DELETE        /location/:id                                      dev.smartstudio.cisvia.controllers.LocationController.delete(id: java.util.UUID)
+
+#DASHBOARD
+GET           /dashboard/createdOrdersByDay                      dev.smartstudio.cisvia.controllers.DashboardController.createdOrdersByDay()
+GET           /dashboard/completedOrdersByDay                    dev.smartstudio.cisvia.controllers.DashboardController.completedOrdersByDay()
+GET           /dashboard/createdChargeOrdersByDay                dev.smartstudio.cisvia.controllers.DashboardController.createdChargeOrdersByDay()
+GET           /dashboard/completedChargeOrdersByDay              dev.smartstudio.cisvia.controllers.DashboardController.completedChargeOrdersByDay()
+GET           /dashboard/createdPlanningsByDay                   dev.smartstudio.cisvia.controllers.DashboardController.createdPlannnigsByDay()
+GET           /dashboard/completedPlanningsByDay                 dev.smartstudio.cisvia.controllers.DashboardController.completedPlanningsByDay()
+GET           /dashboard/incidencePlanningsByDay                 dev.smartstudio.cisvia.controllers.DashboardController.incidencePlanningsByDay()
+GET           /dashboard/orderByStatus                           dev.smartstudio.cisvia.controllers.DashboardController.orderByStatus()
+GET           /dashboard/chargeOrderByStatus                     dev.smartstudio.cisvia.controllers.DashboardController.chargeOrderByStatus()
+GET           /dashboard/planningByStatus                        dev.smartstudio.cisvia.controllers.DashboardController.planningByStatus()
+GET           /dashboard/businessInsights                       dev.smartstudio.cisvia.controllers.DashboardController.businessInsights()
+GET           /dashboard/technicalInsights                      dev.smartstudio.cisvia.controllers.DashboardController.technicalInsights()
+
+#BASES
+GET           /bases                                             dev.smartstudio.cisvia.controllers.BasesController.findAll()
+GET           /bases/:id                                         dev.smartstudio.cisvia.controllers.BasesController.find(id: java.util.UUID)
+POST          /bases                                             dev.smartstudio.cisvia.controllers.BasesController.create()
+PUT           /bases                                             dev.smartstudio.cisvia.controllers.BasesController.update()
+DELETE        /bases/:id                                         dev.smartstudio.cisvia.controllers.BasesController.delete(id: java.util.UUID)
+
+#TRACES
+POST          /activity/page                                     dev.smartstudio.cisvia.controllers.ActivityController.page()
+POST          /activity/heartbeat                                dev.smartstudio.cisvia.controllers.ActivityController.heartbeat()
+POST          /logout                                            dev.smartstudio.cisvia.controllers.ActivityController.logout()
+
+GET           /traces                                            dev.smartstudio.cisvia.controllers.TraceController.findVeosatTop50()
+POST          /traces/filter                                     dev.smartstudio.cisvia.controllers.TraceController.findFiltered()
+POST          /traces                                            dev.smartstudio.cisvia.controllers.TraceController.create()
+
+#DATA LOAD
+
+#INTEGRATION API
+
+
+
+
+
+
+
+
+#USER
+#CHARGE ORDER
+#PLANNING+ TASKS
+
+POST /maps/google/reserve dev.smartstudio.cisvia.controllers.GoogleMapsController.reserve()
+GET /maps/google/usage dev.smartstudio.cisvia.controllers.GoogleMapsController.usage()
+
+GET /configuration/demo dev.smartstudio.cisvia.controllers.DemoController.configuration()
+POST /demo/login dev.smartstudio.cisvia.controllers.DemoController.login()
+GET /demo/usage dev.smartstudio.cisvia.controllers.DemoController.usage()
+
+PUT /planningTask dev.smartstudio.cisvia.controllers.PlanningTaskController.update()
+PUT /planningTaskIncidence dev.smartstudio.cisvia.controllers.PlanningTaskIncidenceController.update()
+
+GET /admin/demo-tokens dev.smartstudio.cisvia.controllers.DemoTokenController.list(offset: Int ?= 0, limit: Int ?= 20)
+POST /admin/demo-tokens dev.smartstudio.cisvia.controllers.DemoTokenController.create()
+PUT /admin/demo-tokens/:id dev.smartstudio.cisvia.controllers.DemoTokenController.update(id: java.util.UUID)
+DELETE /admin/demo-tokens/:id dev.smartstudio.cisvia.controllers.DemoTokenController.delete(id: java.util.UUID)

@@ -1,0 +1,85 @@
+<div class="row">
+  <div class="col-md-12 col-sm-12 col-xs-12">
+    <div class="x_panel">
+      <div class="x_title">
+        <page-header title="{{ 'VIEW_CLIENTS' | translate}}" icon="fas fa-eye"></page-header>
+        <ul class="nav navbar-right panel_toolbox"></ul>
+        <div class="clearfix"></div>
+      </div>
+      <div class="x_content">
+        <ng-container *ngIf="loading">
+          <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+        </ng-container>
+        <ng-container *ngIf="!loading">
+          <div class="form-horizontal form-label-left">
+
+            <div class="form-group">
+              <label class="control-label col-md-3 col-sm-3 col-xs-12" for="clientCode">{{'CLIENT_CODE' | translate}}
+              </label>
+              <div class="col-md-6 col-sm-6 col-xs-12">
+                <mat-form-field style="width: 100%;" floatLabel="auto">
+                  <input matInput id="clientCode" type="text" maxlength="40" placeholder="{{'CLIENT_CODE' | translate}}"
+                         disabled value="{{client.clientCode}}"/>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="control-label col-md-3 col-sm-3 col-xs-12" for="name">{{'NAME' | translate}}
+              </label>
+              <div class="col-md-6 col-sm-6 col-xs-12">
+                <mat-form-field style="width: 100%;" floatLabel="auto">
+                  <input matInput id="name" type="text" maxlength="40" placeholder="{{'NAME' | translate}}" disabled
+                         value="{{client.name}}"/>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="control-label col-md-3 col-sm-3 col-xs-12" for="type">{{'TYPE' | translate}}
+              </label>
+              <div class="col-md-6 col-sm-6 col-xs-12">
+                <mat-form-field style="width: 100%;" floatLabel="auto">
+                  <input matInput id="type" type="text" placeholder="{{'TYPE' | translate}}" disabled
+                         value="{{client.type}}"/>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="control-label col-md-3 col-sm-3 col-xs-12" for="cif">{{'CIF' | translate}}
+              </label>
+              <div class="col-md-6 col-sm-6 col-xs-12">
+                <mat-form-field style="width: 100%;" floatLabel="auto">
+                  <input matInput id="cif" type="text" maxlength="40" placeholder="{{'CIF' | translate}}" disabled
+                         value="{{client.cif}}"/>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="control-label col-md-3 col-sm-3 col-xs-12" for="locations"
+                     style="margin-top: 1.1em">{{'LOCATIONS' | translate}}
+              </label>
+              <div class="col-md-6 col-sm-6 col-xs-12">
+                <div class="cisvia-list" id="locations">
+                  <div class="cisvia-list-row" *ngFor="let location of locations" (click)="showLocationInformation(location)" role="button" tabindex="0" (keydown.enter)="showLocationInformation(location)" (keydown.space)="$event.preventDefault();showLocationInformation(location)">
+                    <a class="cisvia-list-line"><b>{{location.name}}</b> - {{location.address}} ({{location.latitude}}
+                      ,{{location.longitude}})</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="ln_solid"></div>
+            <div class="form-group">
+              <div class="col-md-6 col-sm-6 col-xs-12 col-md-offset-3">
+                <button type="button" class="btn btn-default submit" (click)="cancel()">{{'BACK' | translate}}</button>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+</div>

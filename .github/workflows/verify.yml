@@ -1,0 +1,77 @@
+name: Verificar edición comunitaria
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm run lint && npm run test:ci && npm run build
+      - run: npm sbom --sbom-format=cyclonedx --omit=dev > web.cdx.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-inventory
+          path: web/web.cdx.json
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager "platforms;android-36" "build-tools;35.0.0"
+      - working-directory: android
+        run: ./gradlew assembleDebug testDebugUnitTest && ./gradlew :app:dependencies --configuration debugRuntimeClasspath > runtime-dependencies.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-inventory
+          path: android/runtime-dependencies.txt
+  stack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker run --rm -v "$PWD:/src:ro" zricethezav/gitleaks:v8.24.3 dir /src --redact
+      - run: python3 tools/manage.py init && docker compose up -d --build --wait
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --prefix web
+      - run: CISVIA_SMOKE_WEB=http://127.0.0.1:8080 python3 tools/smoke.py
+      - name: Verificar fuentes y restauración
+        run: |
+          curl --fail --silent --show-error http://127.0.0.1:8080/cisvia-source.tar.gz -o "$RUNNER_TEMP/source.tar.gz"
+          mkdir "$RUNNER_TEMP/source"
+          tar -xzf "$RUNNER_TEMP/source.tar.gz" -C "$RUNNER_TEMP/source"
+          git ls-files -z | xargs -0 -I FILE cmp "FILE" "$RUNNER_TEMP/source/FILE"
+          test ! -e "$RUNNER_TEMP/source/.env"
+          docker compose exec -T db pg_dump -U cisvia -d cisvia -Fc --no-owner > "$RUNNER_TEMP/restore.dump"
+          docker compose exec -T db createdb -U postgres -O cisvia verify_restore
+          docker compose exec -T db pg_restore -U cisvia -d verify_restore --exit-on-error --single-transaction --no-owner < "$RUNNER_TEMP/restore.dump"
+          test "$(docker compose exec -T db psql -XAt -U cisvia -d verify_restore -c 'SELECT (SELECT count(*) FROM cisvia_order WHERE status=2),(SELECT count(*) FROM cisvia_planning_task WHERE status=2),(SELECT count(*) FROM cisvia_planning_task_incidence)')" = '1|2|1'
+      - id: db
+        run: python3 -c 'import json; print("image=postgres:17-alpine@" + json.load(open("inventory/images.json"))["postgres:17-alpine"])' >> "$GITHUB_OUTPUT"
+      - uses: anchore/sbom-action@v0
+        with:
+          image: cisvia-community-server
+          artifact-name: server.spdx.json
+      - uses: anchore/sbom-action@v0
+        with:
+          image: cisvia-community-web
+          artifact-name: web-image.spdx.json
+      - uses: anchore/sbom-action@v0
+        with:
+          image: ${{ steps.db.outputs.image }}
+          artifact-name: database.spdx.json
+      - if: always()
+        run: docker compose down

@@ -1,0 +1,16 @@
+<div class="x_panel dashboard-status">
+  <div class="x_title"><h2>{{'PLANNINGS_STATUS_GRAPH' | translate}}</h2><div class="clearfix"></div></div>
+  <div class="x_content">
+    <mat-progress-bar *ngIf="loading" mode="indeterminate"></mat-progress-bar>
+    <ng-container *ngIf="!loading">
+      <div class="dashboard-total"><strong>{{total | number}}</strong><span>{{'TOTAL' | translate}}</span></div>
+      <ul class="dashboard-status-list" *ngIf="orderByStatus.length; else empty">
+        <li *ngFor="let item of orderByStatus">
+          <div class="dashboard-status-label"><span>{{statusLabel(item.status)}}</span><strong>{{item.count | number}}</strong></div>
+          <meter min="0" [max]="total || 1" [value]="item.count" [attr.aria-label]="statusLabel(item.status)"></meter>
+        </li>
+      </ul>
+      <ng-template #empty><p class="text-muted">{{'NODATA' | translate}}</p></ng-template>
+    </ng-container>
+  </div>
+</div>

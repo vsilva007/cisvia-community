@@ -1,0 +1,22 @@
+.mat-cell:nth-child(1),
+.mat-header-cell:nth-child(1) {
+  flex: 0 0 5%;
+}
+
+.mat-cell:nth-child(6),
+.mat-header-cell:nth-child(6) {
+  flex: 0 0 12%;
+}
+
+::ng-deep .ng-dropdown-panel {
+  left: 0px !important;
+}
+
+/*::ng-deep .mat-expansion-panel-header .mat-expanded .graphs*/
+/*{*/
+/*height: 250px !important;*/
+/*}*/
+
+::ng-deep .mat-tooltip {
+  white-space: pre-line !important;
+}

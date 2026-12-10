@@ -1,0 +1,33 @@
+.help-error-block {
+  display: block;
+  margin-top: 0px;
+  padding-left: 5px;
+  margin-bottom: 0px;
+  color: #E74C3C;
+  text-align: left;
+}
+
+::ng-deep .ui-button {
+  background-color: #337ab7 !important;
+  border-color: #2e6da4 !important;
+}
+
+::ng-deep .ui-button:enabled:hover {
+  background-color: #286090 !important;
+  border-color: #204d74 !important;
+}
+
+::ng-deep .ui-button:enabled:active {
+  background-color: #286090 !important;
+  border-color: #204d74 !important;
+}
+
+::ng-deep .ui-button:enabled:active {
+  background-color: #286090 !important;
+  border-color: #122b40 !important;
+}
+
+::ng-deep .ui-state-highlight {
+  background-color: #337ab7 !important;
+  border-color: #2e6da4 !important;
+}

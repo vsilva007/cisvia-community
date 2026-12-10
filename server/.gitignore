@@ -1,0 +1,11 @@
+logs
+project/project
+target
+.g8
+.gradle
+.DS_Store
+.idea
+build
+.env
+docker/database/backups/
+__pycache__/

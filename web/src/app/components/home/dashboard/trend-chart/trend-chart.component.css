@@ -1,0 +1,19 @@
+:host { display: block; min-width: 0; }
+.trend-panel { min-width: 0; }
+.trend-panel .x_title h2 { width: 100%; float: none; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { font: 12px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: var(--cisvia-muted); }
+.grid-line { stroke: var(--cisvia-border); stroke-width: 1; }
+.selection-line { stroke: #b2c2ce; stroke-dasharray: 4 4; }
+.trend-line { fill: none; stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.trend-inspector { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 12px 0 18px; color: var(--cisvia-muted); font-size: 12px; }
+.trend-inspector input { flex: 1 1 120px; width: 100%; min-width: 0; accent-color: #087f75; }
+.trend-legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; list-style: none; margin: 0; padding: 0; }
+.trend-legend li { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; color: var(--cisvia-muted); font-size: 12px; }
+.trend-legend strong { color: var(--cisvia-ink); font-variant-numeric: tabular-nums; }
+.legend-color { width: 10px; height: 10px; flex-shrink: 0; border-radius: 3px; }
+@media (max-width: 600px) {
+  .trend-panel { overflow: hidden; }
+  .trend-legend { grid-template-columns: 1fr; }
+  svg text { font-size: 11px; }
+}

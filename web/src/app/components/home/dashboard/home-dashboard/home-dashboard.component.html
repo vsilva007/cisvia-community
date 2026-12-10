@@ -1,0 +1,105 @@
+<div class="row" *ngIf="(user.login === 'admin' || user.role?.type === 'DEMO')">
+  <div class="col-md-12 col-sm-12 col-xs-12">
+    <div class="x_panel">
+      <div class="x_title">
+        <page-header title="{{ 'HOME' | translate}}" icon="fas fa-home">
+        </page-header>
+        <ul class="nav navbar-right panel_toolbox"></ul>
+        <div class="clearfix"></div>
+      </div>
+      <div class="x_content">
+        <mat-progress-bar *ngIf="insightsLoading" mode="indeterminate"></mat-progress-bar>
+        <section *ngIf="business" class="insights-section" aria-labelledby="business-insights-title">
+          <h2 id="business-insights-title">{{'BUSINESS_OVERVIEW_30_DAYS' | translate}}</h2>
+          <div class="kpi-grid">
+            <article class="kpi-card"><span>{{'ORDERS' | translate}}</span><strong>{{business.orders}}</strong></article>
+            <article class="kpi-card"><span>{{'CHARGE_ORDERS' | translate}}</span><strong>{{business.chargeOrders}}</strong></article>
+            <article class="kpi-card"><span>{{'WORK_ORDERS' | translate}}</span><strong>{{business.plannings}}</strong></article>
+            <article class="kpi-card"><span>{{'COMPLETION_RATE' | translate}}</span><strong>{{completionRate()}}%</strong></article>
+            <article class="kpi-card"><span>{{'INCIDENCES' | translate}}</span><strong>{{business.incidences}}</strong></article>
+          </div>
+          <div class="insight-grid">
+            <article class="insight-card"><h3>{{'VOLUME_BY_PRODUCT' | translate}}</h3><div *ngFor="let item of business.products" class="insight-row"><span [title]="item.label">{{item.label}}</span><strong>{{item.value | number:'1.0-0'}} L</strong></div></article>
+            <article class="insight-card"><h3>{{'OPERATIONS_BY_TERMINAL' | translate}}</h3><div *ngFor="let item of business.terminals" class="insight-row"><span [title]="item.label">{{item.label}}</span><strong>{{item.value}}</strong></div></article>
+            <article class="insight-card"><h3>{{'DRIVER_WORKLOAD' | translate}}</h3><div *ngFor="let item of business.drivers" class="insight-row"><span [title]="item.label">{{item.label}}</span><strong>{{item.value}}</strong></div></article>
+          </div>
+        </section>
+        <section *ngIf="technical" class="insights-section technical-insights" aria-labelledby="technical-insights-title">
+          <h2 id="technical-insights-title">{{'TECHNICAL_OVERVIEW' | translate}}</h2>
+          <div class="kpi-grid">
+            <article class="kpi-card"><span>{{'DATABASE_CONNECTIONS' | translate}}</span><strong>{{technical.connections}}</strong></article>
+            <article class="kpi-card"><span>{{'ACTIVE_CONNECTIONS' | translate}}</span><strong>{{technical.activeConnections}}</strong></article>
+            <article class="kpi-card active-web-kpi"><span>{{'ACTIVE_WEB_USERS' | translate}}</span><strong>{{technical.activeWebUsers || 0}}</strong></article>
+          </div>
+          <article class="insight-card visible-sessions"><h3>{{'VISIBLE_WEB_SESSIONS' | translate}}</h3><p>{{'ACTIVE_WEB_USERS_HELP' | translate}}</p><div *ngFor="let item of technical.webUsers" class="insight-row"><span [title]="item.label">{{item.label}}</span><time>{{item.value | date:'HH:mm:ss'}}</time></div></article>
+          <article *ngIf="googleUsage?.enabled" class="insight-card google-quota" [class.quota-exhausted]="googleUsage.requests >= googleUsage.limit">
+            <h3>{{'GOOGLE_MAPS_USAGE' | translate}}</h3>
+            <p><strong>{{googleUsage.requests | number}}</strong> / {{googleUsage.limit | number}} {{'REQUESTS_PER_DAY' | translate}}</p>
+            <progress [value]="googleUsage.requests" [max]="googleUsage.limit || 1" [attr.aria-label]="'GOOGLE_MAPS_USAGE' | translate"></progress>
+            <small>{{googleUsage.day}} · {{googleUsage.timezone}}</small>
+          </article>
+          <div class="insight-grid insight-grid-two">
+            <article class="insight-card"><h3>{{'RECENT_ACCESSES' | translate}}</h3><div *ngFor="let item of technical.recentAccesses" class="insight-row"><span [title]="item.label"><b>{{item.label}}</b></span><time>{{item.value | date:'short'}}</time></div></article>
+            <article class="insight-card"><h3>{{'RECENT_TRACES' | translate}}</h3><div *ngFor="let item of technical.recentTraces" class="insight-row"><span [title]="item.label + ' · ' + (('AUDIT_' + item.detail) | translate) + ' · ' + item.entities"><b>{{item.label === 'UNATTRIBUTED' ? ('UNATTRIBUTED' | translate) : item.label}}</b><small>{{('AUDIT_' + item.detail) | translate}}</small><small [title]="item.entities">{{item.entities}}</small></span><time>{{item.value | date:'short'}}</time></div></article>
+          </div>
+        </section>
+        <div class="mat-elevation-z8" style="padding: 1em; padding-bottom: 0em">
+          <div class="row">
+            <div class="col-md-6 col-sm-6 col-xs-12">
+              <button type="button" class="btn btn-default report-expand" (click)="expandReport(report0)"><i class="fas fa-expand" aria-hidden="true"></i> {{'FULLSCREEN_REPORT' | translate}}</button>
+              <app-order-dashboard></app-order-dashboard>
+              <ng-template #report0>
+                <div class="report-fullscreen-toolbar"><button type="button" class="btn btn-primary" mat-dialog-close><i class="fas fa-arrow-left" aria-hidden="true"></i> {{'BACK_TO_HOME' | translate}}</button></div>
+                <mat-dialog-content><app-order-dashboard></app-order-dashboard></mat-dialog-content>
+              </ng-template>
+            </div>
+            <div class="col-md-6 col-sm-6 col-xs-12">
+              <button type="button" class="btn btn-default report-expand" (click)="expandReport(report1)"><i class="fas fa-expand" aria-hidden="true"></i> {{'FULLSCREEN_REPORT' | translate}}</button>
+              <app-order-dashboard-status></app-order-dashboard-status>
+              <ng-template #report1>
+                <div class="report-fullscreen-toolbar"><button type="button" class="btn btn-primary" mat-dialog-close><i class="fas fa-arrow-left" aria-hidden="true"></i> {{'BACK_TO_HOME' | translate}}</button></div>
+                <mat-dialog-content><app-order-dashboard-status></app-order-dashboard-status></mat-dialog-content>
+              </ng-template>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6 col-sm-6 col-xs-12">
+              <button type="button" class="btn btn-default report-expand" (click)="expandReport(report2)"><i class="fas fa-expand" aria-hidden="true"></i> {{'FULLSCREEN_REPORT' | translate}}</button>
+              <app-charge-order-dashboard></app-charge-order-dashboard>
+              <ng-template #report2>
+                <div class="report-fullscreen-toolbar"><button type="button" class="btn btn-primary" mat-dialog-close><i class="fas fa-arrow-left" aria-hidden="true"></i> {{'BACK_TO_HOME' | translate}}</button></div>
+                <mat-dialog-content><app-charge-order-dashboard></app-charge-order-dashboard></mat-dialog-content>
+              </ng-template>
+            </div>
+            <div class="col-md-6 col-sm-6 col-xs-12">
+              <button type="button" class="btn btn-default report-expand" (click)="expandReport(report3)"><i class="fas fa-expand" aria-hidden="true"></i> {{'FULLSCREEN_REPORT' | translate}}</button>
+              <app-charge-order-dashboard-status></app-charge-order-dashboard-status>
+              <ng-template #report3>
+                <div class="report-fullscreen-toolbar"><button type="button" class="btn btn-primary" mat-dialog-close><i class="fas fa-arrow-left" aria-hidden="true"></i> {{'BACK_TO_HOME' | translate}}</button></div>
+                <mat-dialog-content><app-charge-order-dashboard-status></app-charge-order-dashboard-status></mat-dialog-content>
+              </ng-template>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6 col-sm-6 col-xs-12">
+              <button type="button" class="btn btn-default report-expand" (click)="expandReport(report4)"><i class="fas fa-expand" aria-hidden="true"></i> {{'FULLSCREEN_REPORT' | translate}}</button>
+              <app-planning-dashboard></app-planning-dashboard>
+              <ng-template #report4>
+                <div class="report-fullscreen-toolbar"><button type="button" class="btn btn-primary" mat-dialog-close><i class="fas fa-arrow-left" aria-hidden="true"></i> {{'BACK_TO_HOME' | translate}}</button></div>
+                <mat-dialog-content><app-planning-dashboard></app-planning-dashboard></mat-dialog-content>
+              </ng-template>
+            </div>
+            <div class="col-md-6 col-sm-6 col-xs-12">
+              <button type="button" class="btn btn-default report-expand" (click)="expandReport(report5)"><i class="fas fa-expand" aria-hidden="true"></i> {{'FULLSCREEN_REPORT' | translate}}</button>
+              <app-planning-dashboard-status></app-planning-dashboard-status>
+              <ng-template #report5>
+                <div class="report-fullscreen-toolbar"><button type="button" class="btn btn-primary" mat-dialog-close><i class="fas fa-arrow-left" aria-hidden="true"></i> {{'BACK_TO_HOME' | translate}}</button></div>
+                <mat-dialog-content><app-planning-dashboard-status></app-planning-dashboard-status></mat-dialog-content>
+              </ng-template>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

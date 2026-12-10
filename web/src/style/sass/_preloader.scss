@@ -1,0 +1,12 @@
+#preloader {
+  position: fixed; inset: 0; z-index: 10000; background: #f3f8f7;
+  color: #224b4b; font: 14px/1.6 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  .loader-content { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 220px; text-align: center; }
+  img { width: 66px; height: 66px; margin-bottom: 18px; box-shadow: 0 12px 32px #087f751f; border-radius: 18px; }
+  strong { display: block; font-size: 26px; letter-spacing: -1px; margin-bottom: 6px; }
+  p { color: #627d7b; margin: 0 0 24px; }
+  .loader-track { width: 140px; height: 3px; border-radius: 4px; background: #dbeae6; margin: auto; overflow: hidden; }
+  .loader-track::after { content: ''; display: block; width: 45%; height: 100%; background: #087f75; border-radius: inherit; animation: cisvia-loading 1.5s ease-in-out infinite alternate; }
+}
+@keyframes cisvia-loading { from { transform: translateX(-100%); } to { transform: translateX(230%); } }
+@media (prefers-reduced-motion: reduce) { #preloader .loader-track::after { animation: none; width: 100%; } }

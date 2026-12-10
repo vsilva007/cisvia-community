@@ -1,0 +1,27 @@
+import {componentTestModule} from '../../../../component-test-module';
+import {waitForAsync, ComponentFixture, TestBed} from '@angular/core/testing';
+
+import {ViewLocationComponent} from './view-location.component';
+
+describe('ViewLocationComponent', () => {
+  let component: ViewLocationComponent;
+  let fixture: ComponentFixture<ViewLocationComponent>;
+
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      ...componentTestModule(),
+      
+    })
+      .compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(ViewLocationComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});

@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='utf-8'?>
+<dev.smartstudio.cisvia.view.DialogContentScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="24dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="8dp" android:paddingBottom="8dp">
+      <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/product" android:textAppearance="@style/CisviaLabel" />
+      <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/task_product" android:textAppearance="@style/CisviaBody" android:textIsSelectable="true" android:layout_marginTop="4dp" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="8dp" android:paddingBottom="8dp">
+      <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/order" android:textAppearance="@style/CisviaLabel" />
+      <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/task_chargeOrderCode" android:textAppearance="@style/CisviaBody" android:textIsSelectable="true" android:layout_marginTop="4dp" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="8dp" android:paddingBottom="8dp">
+      <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/terminal" android:textAppearance="@style/CisviaLabel" />
+      <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/task_terminal" android:textAppearance="@style/CisviaBody" android:textIsSelectable="true" android:layout_marginTop="4dp" />
+    </LinearLayout>
+    <com.google.android.material.textfield.TextInputLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:hint="@string/quantity_litres">
+      <com.google.android.material.textfield.TextInputEditText android:id="@+id/task_quantity" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:inputType="numberDecimal" android:digits="0123456789,." android:imeOptions="actionDone" />
+    </com.google.android.material.textfield.TextInputLayout>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/quantity_help" android:textAppearance="@style/CisviaLabel" android:layout_marginTop="8dp" />
+  </LinearLayout>
+</dev.smartstudio.cisvia.view.DialogContentScrollView>

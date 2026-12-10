@@ -1,0 +1,95 @@
+<div class="row">
+  <div class="col-md-12 col-sm-12 col-xs-12">
+    <div class="x_panel">
+      <div class="x_title">
+        <page-header [title]="planningTaskId ? ('INCIDENCES_FOR_TASK' | translate : {value1: planningTaskFid}) : ('INCIDENCES' | translate)"
+                     icon="fas fa-exclamation-triangle"
+                     [actionButtons]="[
+                     {label: 'ADD' | translate, icon: 'fas fa-plus', route: getRouteForNew(), enabled: hasPermission(constants.PERMISSION_ADMIN, user.role.permissions) || hasPermission(constants.PERMISSION_PLANNINGTASKINCIDENCE_ADD, user.role.permissions)},
+                     {label: 'REFRESH' | translate, icon: 'fas fa-sync', action: 'refresh', enabled: true},
+                     {label: 'REMOVE' | translate, icon: 'fas fa-trash-alt', action: 'remove', enabled: this.selection.selected.length > 0 && (hasPermission(constants.PERMISSION_ADMIN, user.role.permissions) || hasPermission(constants.PERMISSION_PLANNINGTASKINCIDENCE_DELETE, user.role.permissions))},
+                     planningTaskId ? {label: 'BACK_TASKS' | translate, icon: 'fas fa-chevron-left', route: getRouteForBack(), queryParams: {fid: planningTask ? planningTask.planningFid : ''}, enabled: hasPermission(constants.PERMISSION_ADMIN, user.role.permissions) || hasPermission(constants.PERMISSION_PLANNINGTASK_HOME, user.role.permissions)} : null]"
+                     (onAction)="doMenuAction($event)">
+        </page-header>
+        <ul class="nav navbar-right panel_toolbox"></ul>
+        <div class="clearfix"></div>
+      </div>
+      <div class="x_content">
+        <div class="mat-elevation-z8">
+          <mat-form-field style="width: 100%; margin-top: 1em">
+<span matPrefix class="filter-search-icon"><i class="fas fa-search" aria-hidden="true"></i></span>
+            <input matInput [value]="filteredValue_last" (keyup)="applyFilter($event.target.value, $event.key)"
+                   placeholder="{{'SEARCH_INCIDENCES' | translate}}">
+            <app-filter-help matSuffix mode="basic"></app-filter-help>
+            </mat-form-field>
+          <p *ngIf="failed" role="alert">{{'INCIDENCES_LOAD_ERROR' | translate}}</p>
+          <ng-container *ngIf="!loading && !failed && dataSource.filteredData.length > 0">
+            <p class="order-result-count" aria-live="polite">{{dataSource.data.length}} {{'INCIDENCES' | translate}} · {{selection.selected.length}} {{'SELECTED' | translate}}</p>
+            <p-table styleClass="incidences-table" [value]="dataSource.data" [rows]="20" [paginator]="true"
+                     responsiveLayout="scroll" [pageLinks]="5" [rowsPerPageOptions]="[5,10,20]">
+              <ng-template pTemplate="header">
+                <tr>
+                  <th>
+                  <mat-checkbox (change)="$event ? masterToggle() : null"
+                                [checked]="selection.hasValue() && isAllSelected()"
+                                [indeterminate]="selection.hasValue() && !isAllSelected()">
+                  </mat-checkbox>
+                </th>
+                  <th pSortableColumn="fid">ID<p-sortIcon field="fid"></p-sortIcon></th>
+                  <th class="incidence-desktop-column" pSortableColumn="created">{{'DATE' | translate}}<p-sortIcon field="created"></p-sortIcon></th>
+                  <th class="incidence-desktop-column">{{'WORK_ORDERS' | translate}}</th>
+                  <th class="incidence-desktop-column">{{'TASK' | translate}}</th>
+                  <th pSortableColumn="notes">{{'DETAILS' | translate}}<p-sortIcon field="notes"></p-sortIcon></th>
+                  <th>{{'ACTIONS' | translate}}</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-element>
+                <tr>
+                  <td>
+                  <mat-checkbox (click)="$event.stopPropagation()"
+                                (change)="$event ? selection.toggle(element) : null"
+                                [checked]="selection.isSelected(element)">
+                  </mat-checkbox>
+                </td>
+                  <td [matTooltip]="element.fid" class="entity-fid">{{element.fid}}
+                    <time class="incidence-mobile-context">{{element.created | date:'dd/MM/yyyy'}}<br>{{element.created | date:'HH:mm'}}</time>
+                  </td>
+                  <td class="incidence-desktop-column" [attr.data-label]="'DATE' | translate">{{element.created | date:'dd/MM/yyyy HH:mm'}}</td>
+                  <td class="incidence-desktop-column" [attr.data-label]="'WORK_ORDERS' | translate"><a *ngIf="element.planningTask?.planningId" [routerLink]="['/plannings', element.planningTask.planningId, 'view']">{{element.planningTask.planningFid}}</a></td>
+                  <td class="incidence-desktop-column" [attr.data-label]="'TASK' | translate"><a [routerLink]="['/incidences', element.planningTask?.id]" [queryParams]="{fid: element.planningTask?.fid}">{{element.planningTask?.fid}}</a></td>
+                  <td [attr.data-label]="'DETAILS' | translate" class="incidence-details">
+                  <div class="incidence-mobile-context incidence-references">
+                    <span>{{'WORK_ORDER' | translate}}</span>
+                    <a *ngIf="element.planningTask?.planningId" [routerLink]="['/plannings', element.planningTask.planningId, 'view']">{{element.planningTask.planningFid}}</a>
+                    <span>{{'TASK' | translate}}</span>
+                    <a [routerLink]="['/incidences', element.planningTask?.id]" [queryParams]="{fid: element.planningTask?.fid}">{{element.planningTask?.fid}}</a>
+                  </div>
+                  <span *ngIf="editingId !== element.id">{{element.notes}}</span>
+                  <div *ngIf="editingId === element.id" class="incidence-notes-editor">
+                    <textarea class="form-control" [(ngModel)]="editingNotes" rows="3" maxlength="1024" [attr.aria-label]="'NOTES' | translate"></textarea>
+                    <button class="btn btn-primary" [disabled]="savingNotes" (click)="saveNotes(element)">{{'SAVE' | translate}}</button>
+                    <button class="btn btn-default" [disabled]="savingNotes" (click)="editingId = null">{{'CANCEL' | translate}}</button>
+                  </div>
+                </td>
+                  <td class="center-text">
+                  <button
+                    [disabled]="!demoAccess.canEdit(element.id) || !(hasPermission(constants.PERMISSION_ADMIN, user.role.permissions) || hasPermission(constants.PERMISSION_PLANNINGTASKINCIDENCE_DELETE, user.role.permissions))"
+                    class="btn" style="margin-bottom: 0px;margin-right: 0px" matTooltip="{{'REMOVE' | translate}}" [attr.aria-label]="'REMOVE' | translate"
+                    (click)="beforeRemove(element.id, element.fid)"><i class="fas fa-trash-alt" aria-hidden="true"></i></button>
+                  <button class="btn" [disabled]="!demoAccess.canEdit(element.id) || !(hasPermission(constants.PERMISSION_ADMIN, user.role.permissions) || hasPermission(constants.PERMISSION_PLANNINGTASKINCIDENCE_EDIT, user.role.permissions))" (click)="editNotes(element)" [matTooltip]="'EDIT' | translate" [attr.aria-label]="'EDIT' | translate"><i class="fas fa-edit" aria-hidden="true"></i></button>
+                </td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </ng-container>
+          <ng-container *ngIf="!loading && dataSource.filteredData.length === 0">
+            <p>{{'NODATA' | translate}}</p>
+          </ng-container>
+          <ng-container *ngIf="loading">
+            <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

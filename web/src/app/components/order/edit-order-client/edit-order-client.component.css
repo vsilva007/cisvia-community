@@ -1,0 +1,30 @@
+/* Product fields need natural-height rows, including space for labels and hints. */
+.order-product {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(130px, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding-top: 12px;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.order-product label {
+  overflow-wrap: anywhere;
+  margin-bottom: 20px;
+}
+
+.order-product mat-form-field {
+  width: 100%;
+  min-width: 0;
+}
+
+@media (max-width: 480px) {
+  .order-product {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .order-product label {
+    margin-bottom: 0;
+  }
+}

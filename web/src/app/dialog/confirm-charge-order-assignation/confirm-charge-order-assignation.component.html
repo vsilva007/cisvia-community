@@ -1,0 +1,55 @@
+<div (keypress)="onKeypress($event)">
+  <div class="x_panel">
+    <div class="x_title">
+      <div class="title_left">
+        <h3>
+          <i class="fas fa-exclamation-circle" aria-hidden="true"></i> {{'ATTENTION' | translate}}
+        </h3>
+      </div>
+    </div>
+    <mat-dialog-content style="max-height: 40em">
+      <div class="x_content">
+        <b>{{'ASSOCIATION_PROBLEMS' | translate}} :</b>
+        <span style="margin-bottom: 2em"></span>
+        <span class="help-error-block" *ngIf="optimalMismatch"
+              style="color: orangered; margin-left: 2em; margin-top: 1em;margin-bottom: 1em">
+          <i class="fas fa-exclamation-triangle" aria-hidden="true"></i> <b>{{'OPTIMAL_MISMATCH' | translate}}</b>
+        </span>
+        <span class="help-error-block" *ngIf="!caeMatch" style="color: orangered; margin-left: 2em">
+          <i class="fas fa-exclamation-triangle" aria-hidden="true"></i> {{'CAE_DONT_MATCH' | translate}}
+        </span>
+        <span class="help-error-block" *ngIf="!terminalMatch" style="color: orangered; margin-left: 2em">
+          <i class="fas fa-exclamation-triangle" aria-hidden="true"></i> {{'TERMINAL_DONT_MATCH' | translate}}
+        </span>
+        <span class="help-error-block" *ngIf="!dateMatch" style="color: orangered; margin-left: 2em">
+          <i class="fas fa-exclamation-triangle" aria-hidden="true"></i> {{'DATE_DONT_MATCH' | translate}}
+        </span>
+        <span class="help-error-block" *ngIf="!matchFound" style="color: orangered; margin-left: 2em">
+          <i class="fas fa-exclamation-triangle" aria-hidden="true"></i> {{'PRODUCT_DONT_MATCH' | translate}}
+        </span>
+        <span class="help-error-block" *ngIf="surplus > 0" style="color: orangered; margin-left: 2em">
+          <i class="fas fa-exclamation-triangle" aria-hidden="true"></i> {{'PRODUCT_SURPLUS' | translate : {value1: surplus} }}
+        </span>
+        <span class="help-error-block" *ngIf="matchFound && unmatchFound" style="color: orangered; margin-left: 2em">
+          <i class="fas fa-exclamation-triangle" aria-hidden="true"></i> {{'PRODUCT_UNMATCH' | translate}}:
+          <ul>
+            <li *ngFor="let unmatch of productUnmatch.unmatchResult">
+              {{unmatch.chargeOrderProduct.product.name}}
+            </li>
+          </ul>
+        </span>
+      </div>
+    </mat-dialog-content>
+    <mat-dialog-actions>
+      <div class="center-text dialog-actions" style="margin-top: 2em">
+        <button *ngIf="matchFound && dateMatch && terminalMatch;else confirmDisabled" type="button"
+                class="btn btn-primary"
+                (click)="confirm()"><i class="fas fa-check" aria-hidden="true"></i> {{'CONFIRM' | translate}}</button>
+        <ng-template #confirmDisabled>
+          <button type="button" class="btn btn-primary custom-disabled" matTooltip="{{'CANT_CONFIRM' | translate}}" [attr.aria-label]="'CANT_CONFIRM' | translate"><i
+            class="fas fa-check" aria-hidden="true"></i> {{'CONFIRM' | translate}}</button>
+        </ng-template>
+        <button type="button" (click)="discard()" class="btn btn-default"><i class="fas fa-ban" aria-hidden="true"></i> {{'DISCARD' | translate}}</button>
+      </div></mat-dialog-actions>
+  </div>
+</div>

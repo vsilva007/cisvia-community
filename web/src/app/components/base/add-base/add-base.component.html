@@ -1,0 +1,78 @@
+<div class="row">
+  <div class="col-md-12 col-sm-12 col-xs-12">
+    <div class="x_panel">
+      <div class="x_title">
+        <page-header title="{{ 'CREATE_BASES' | translate}}" icon="far fa-plus-square"></page-header>
+        <ul class="nav navbar-right panel_toolbox"></ul>
+        <div class="clearfix"></div>
+      </div>
+      <div class="x_content">
+        <ng-container *ngIf="loading">
+          <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+        </ng-container>
+        <ng-container *ngIf="!loading">
+          <div data-parsley-validate class="form-horizontal form-label-left" style="margin-top: 1em">
+            <form [formGroup]="form" (ngSubmit)="submitForm()">
+
+              <div class="form-group"><div class="col-md-6 col-sm-6 col-xs-12 col-md-offset-3">
+                <button type="button" class="btn btn-default" (click)="searchLocation()"><i class="fas fa-map-marker-alt" aria-hidden="true"></i> {{'SEARCH_LOCATION' | translate}}</button>
+              </div></div>
+              <div class="form-group">
+                <label class="control-label col-md-3 col-sm-3 col-xs-12" for="name">{{'NAME' | translate}} <span
+                  class="required">*</span>
+                </label>
+                <div class="col-md-6 col-sm-6 col-xs-12">
+                  <mat-form-field style="width: 100%;">
+                    <input matInput id="name" type="text" maxlength="40" formControlName="name"
+                           placeholder="{{'NAME' | translate}}" autocomplete="off" (keyup)="revalidateField('name')"/>
+                  </mat-form-field>
+                  <span class="help-error-block" [hidden]="!errors.name.error">{{errors.name.errorTag | translate}}</span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="control-label col-md-3 col-sm-3 col-xs-12" for="latitude">{{'LATITUDE' | translate}} <span
+                  class="required">*</span>
+                </label>
+                <div class="col-md-6 col-sm-6 col-xs-12">
+                  <mat-form-field style="width: 100%;">
+                    <input matInput id="latitude" type="number" maxlength="40" formControlName="latitude"
+                           placeholder="{{'LATITUDE' | translate}}" autocomplete="off"
+                           (keyup)="revalidateField('latitude')"/>
+                  </mat-form-field>
+                  <span class="help-error-block" [hidden]="!errors.latitude.error">{{errors.latitude.errorTag | translate}}</span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="control-label col-md-3 col-sm-3 col-xs-12" for="longitude">{{'LONGITUDE' | translate}}
+                  <span class="required">*</span>
+                </label>
+                <div class="col-md-6 col-sm-6 col-xs-12">
+                  <mat-form-field style="width: 100%;">
+                    <input matInput id="longitude" type="number" maxlength="40" formControlName="longitude"
+                           placeholder="{{'LONGITUDE' | translate}}" autocomplete="off"
+                           (keyup)="revalidateField('longitude')"/>
+                  </mat-form-field>
+                  <span class="help-error-block" [hidden]="!errors.longitude.error">{{errors.longitude.errorTag | translate}}</span>
+                </div>
+              </div>
+
+              <server-exception [error]="serverError" *ngIf="serverError"></server-exception>
+              <div class="ln_solid"></div>
+              <div class="form-group">
+                <div class="col-md-6 col-sm-6 col-xs-12 col-md-offset-3">
+                  <button type="submit" class="btn btn-primary submit">{{'CONFIRM' | translate}}</button>
+                  <button type="button" class="btn btn-default submit"
+                          (click)="resetForm()">{{'RESET' | translate}}</button>
+                  <button type="button" class="btn btn-default submit"
+                          (click)="cancel()">{{'CANCEL' | translate}}</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+</div>

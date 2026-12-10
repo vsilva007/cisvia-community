@@ -1,0 +1,120 @@
+<div class="row">
+  <div class="col-md-12 col-sm-12 col-xs-12">
+    <div class="x_panel">
+      <div class="x_title">
+        <page-header title="{{ 'SELECT_ORDER' | translate}}" icon="fas fa-shopping-cart">
+        </page-header>
+        <ul class="nav navbar-right panel_toolbox"></ul>
+        <div class="clearfix"></div>
+      </div>
+      <div class="x_content">
+        <div class="mat-elevation-z8">
+          <mat-form-field style="width: 100%; margin-top: 1em">
+<span matPrefix class="filter-search-icon"><i class="fas fa-search" aria-hidden="true"></i></span>
+            <input matInput (keyup)="applyFilter($event.target.value)" placeholder="{{'SEARCH_RECORDS' | translate}}">
+            <app-filter-help matSuffix mode="multi"></app-filter-help>
+            </mat-form-field>
+          <ng-container *ngIf="!loading && dataSource.filteredData.length > 0">
+
+            <p-table #dataTable [value]="dataSource.data" [rows]="5" [paginator]="true"
+                     responsiveLayout="scroll"
+                     [pageLinks]="5">
+              <ng-template pTemplate="header">
+                <tr>
+                  <th width="4%"></th>
+                  <th style="width: 10%">ID</th>
+                  <th style="width: 30%">{{'CLIENTS' | translate}}</th>
+                  <th>{{'TERMINAL' | translate}}</th>
+                  <th>{{'CAE' | translate}}</th>
+                  <th style="width: 10%">{{'DATE' | translate}}</th>
+                  <th style="width: 8%">{{'DATE_FROM' | translate | titlecase}}</th>
+                  <th style="width: 8%">{{'DATE_TO' | translate | titlecase}}</th>
+                  <th style="width: 12%">{{'STATUS' | translate}}</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-order>
+                <tr>
+                  <td>
+                    <mat-radio-button (click)="$event.stopPropagation()"
+                                      (change)="$event ? selection.toggle(order) : null"
+                                      [checked]="selection.isSelected(order)">
+                    </mat-radio-button>
+                  </td>
+
+                  <td>
+                    {{order.fid}}
+                  </td>
+
+                  <td>
+                    <span *ngIf="order.clients">
+                      <span *ngFor="let client of order.clients">
+                        <p class="p-no-margin">
+                          {{printClient(client)}}
+                        </p>
+                        <p class="p-no-margin" *ngFor="let product of client.products">
+                          <b>{{formatProductOfOrder(product)}}</b>
+                          <span *ngIf="order.status === _order.STATUS_CONSTRUCTION">
+                            <span *ngIf="!product.matched"
+                                  style="color: grey; margin-left: 1em">{{formatPendingQuantityProductOfOrder(product)}}</span>
+                            <span *ngIf="product.matched" style="margin-left: 1em">
+                              <i class="fas fa-check" style="color: greenyellow; margin-left: 1em" aria-hidden="true"></i>
+                            </span>
+                          </span>
+                        </p>
+                      </span>
+                    </span>
+                    <span *ngIf="!order.clients">{{constants.DEFAULT_NO_VALUE_STRING}}</span>
+                  </td>
+
+                  <td>
+                    <span *ngIf="order.terminal"
+                          [matTooltip]="order.terminal.name">{{order.terminal.name}}</span>
+                    <span *ngIf="!order.terminal">{{constants.DEFAULT_NO_VALUE_STRING}}</span>
+                  </td>
+
+                  <td>
+                    <span *ngIf="order.cae" [matTooltip]="order.cae.name">{{order.cae.name}}</span>
+                    <span *ngIf="!order.cae">{{constants.DEFAULT_NO_VALUE_STRING}}</span>
+                  </td>
+
+                  <td>
+                    {{dateFormat(order.date, 'DD/MM/YYYY')}}
+                  </td>
+
+                  <td>
+                    {{dateFormat(order.dateFrom, 'HH:mm:ss')}}
+                  </td>
+
+                  <td>
+                    {{dateFormat(order.dateTo, 'HH:mm:ss')}}
+                  </td>
+
+                  <td>
+                    <span
+                      [class]="mapStatusBadgeColor(order.status, statuses)">{{mapStatus(order.status, statuses)}}</span>
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
+
+            <div class="ln_solid"></div>
+            <div class="form-group">
+              <div class="center-text col-md-12 col-sm-12 col-xs-12">
+                <button type="submit" class="btn btn-primary submit"
+                        (click)="confirm()">{{'CONFIRM' | translate}}</button>
+                <button type="button" class="btn btn-default submit"
+                        (click)="cancel()">{{'CANCEL' | translate}}</button>
+              </div>
+            </div>
+          </ng-container>
+          <ng-container *ngIf="!loading && dataSource.filteredData.length === 0">
+            <p>{{'NODATA' | translate}}</p>
+          </ng-container>
+          <ng-container *ngIf="loading">
+            <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

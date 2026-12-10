@@ -1,0 +1,21 @@
+<div class="calendar-tools">
+  <strong>{{ day.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' }) }}</strong>
+  <ng-container *ngFor="let key of controls">
+    <button type="button" *ngIf="buttons?.[key] as control" (click)="control.click()">{{control.text}}</button>
+  </ng-container>
+</div>
+<div class="dispatch-grid" *ngIf="resources.length">
+  <table>
+    <thead><tr><th scope="col">{{locale === 'es' ? 'Hora' : 'Time'}}</th><th scope="col" *ngFor="let driver of resources">{{driver.title}}</th></tr></thead>
+    <tbody><tr *ngFor="let slot of slots">
+      <th scope="row">{{label(slot)}}</th>
+      <td *ngFor="let driver of resources">
+        <button type="button" class="assignment" *ngFor="let item of entries.get(driver.id + '/' + slot)"
+          [style.border-left-color]="item.backgroundColor" [title]="item.title" (click)="selectEvent.emit(item)">
+          {{item.start | date:'HH:mm'}}–{{item.end | date:'HH:mm'}} · {{item.title}}
+        </button>
+        <button type="button" class="assign" [attr.aria-label]="driver.title + ' · ' + label(slot)" (click)="choose(driver, slot)">+</button>
+      </td>
+    </tr></tbody>
+  </table>
+</div>

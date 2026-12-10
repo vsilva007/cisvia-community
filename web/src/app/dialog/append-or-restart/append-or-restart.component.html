@@ -1,0 +1,21 @@
+<div (keypress)="onKeypress($event)">
+  <div class="x_panel">
+    <div class="x_title">
+      <div class="title_left">
+        <h3>
+          <i class="fas fa-exclamation-circle" aria-hidden="true"></i> {{'ATTENTION' | translate}}
+        </h3>
+      </div>
+    </div>
+    <mat-dialog-content style="max-height: 40em">
+      <div class="x_content">
+        <label>{{message}}</label>
+      </div>
+      <div class="center-text dialog-actions">
+        <button type="button" (click)="confirm()" class="btn btn-primary"><i class="fas fa-plus" aria-hidden="true"></i> {{'APPEND' | translate}}</button>
+        <button type="button" (click)="discard()" class="btn btn-default"><i class="fas fa-step-backward" aria-hidden="true"></i> {{'RESTART' | translate}}
+        </button>
+      </div>
+    </mat-dialog-content>
+  </div>
+</div>

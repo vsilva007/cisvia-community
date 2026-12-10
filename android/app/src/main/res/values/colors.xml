@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <color name="white">#FFFFFF</color>
+  <color name="colorPrimary">#087F75</color>
+  <color name="colorPrimaryDark">#075F57</color>
+  <color name="colorAccent">#087F75</color>
+  <color name="windowBackground">#F3F6FA</color>
+  <color name="bg_blue_sky">#476580</color>
+  <color name="bg_blue">#476580</color>
+  <color name="bg_orange">#8C5A22</color>
+  <color name="bg_green">#087F75</color>
+  <color name="bg_red">#B23B50</color>
+  <color name="bg_yellow">#725B98</color>
+  <color name="cisviaInk">#203F43</color>
+  <color name="cisviaMuted">#526B70</color>
+  <color name="cisviaMint">#EEF6F3</color>
+  <color name="cisviaBorder">#D6E5DE</color>
+  <color name="cisviaError">#B23B50</color>
+</resources>

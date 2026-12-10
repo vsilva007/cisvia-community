@@ -1,0 +1,39 @@
+<div class="trace-workspace">
+<div class="x_panel">
+  <div class="x_title"><page-header [title]="'TRACE' | translate" icon="fas fa-list-alt" [actionButtons]="[{label: 'REFRESH' | translate, icon: 'fas fa-sync', action: 'refresh', enabled: !loading}]" (onAction)="load()"><p class="page-description">{{'TRACE_DESCRIPTION' | translate}}</p></page-header></div>
+  <div class="activity-filters">
+    <mat-form-field><mat-label>{{'DATE_FROM' | translate}}</mat-label><input matInput type="date" [(ngModel)]="start"></mat-form-field>
+    <mat-form-field><mat-label>{{'DATE_TO' | translate}}</mat-label><input matInput type="date" [(ngModel)]="end"></mat-form-field>
+    <mat-form-field><span matPrefix class="filter-search-icon"><i class="fas fa-search" aria-hidden="true"></i></span><input matInput [placeholder]="'SEARCH_ACTIVITY' | translate" [attr.aria-label]="'SEARCH_ACTIVITY' | translate" [(ngModel)]="search" (keyup.enter)="load()"></mat-form-field>
+    <button class="btn btn-primary" [disabled]="loading" (click)="load()">{{'SEARCH' | translate}}</button>
+  </div>
+  <mat-progress-bar *ngIf="loading" mode="indeterminate"></mat-progress-bar>
+  <p *ngIf="failed" role="alert">{{'ACTIVITY_LOAD_ERROR' | translate}}</p>
+  <p-table styleClass="activity-table" [value]="items" responsiveLayout="scroll" [loading]="loading">
+    <ng-template pTemplate="header"><tr><th>{{'DATE' | translate}}</th><th>{{'ACTIVITY_USER' | translate}}</th><th>{{'ACTION' | translate}}</th><th>{{'AFFECTED_ENTITIES' | translate}}</th></tr></ng-template>
+    <ng-template pTemplate="body" let-item><tr>
+      <td><span class="cell-date">{{item.occurred_at | date:'dd/MM/yyyy HH:mm:ss'}}</span></td>
+      <td>{{!item.display_name || item.display_name === 'UNATTRIBUTED' ? ('UNATTRIBUTED' | translate) : item.display_name}}</td>
+      <td><span class="activity-action" [attr.data-action]="item.action"><i [class]="actionIcon(item.action)" aria-hidden="true"></i>{{('AUDIT_' + item.action) | translate}}</span></td>
+      <td class="activity-entities">
+        <ul *ngIf="item.entityDetails.length; else legacyEntities" class="activity-entity-list">
+          <li *ngFor="let entity of item.entityDetails">
+
+            <a *ngIf="entity.route; else plainEntity" [routerLink]="entity.route" [queryParams]="{returnTo: returnUrl}">{{entity.label || entityLabel(entity.type)}}</a>
+            <ng-template #plainEntity><span>{{entity.label || entityLabel(entity.type)}}</span></ng-template>
+          </li>
+        </ul>
+        <ng-template #legacyEntities><div class="activity-entity-text">{{item.entities}}</div></ng-template>
+      </td>
+    </tr></ng-template>
+    <ng-template pTemplate="emptymessage"><tr><td colspan="4">{{'NODATA' | translate}}</td></tr></ng-template>
+  </p-table>
+  <div class="activity-pagination">
+    <mat-form-field><mat-label>{{'PAGE_SIZE' | translate}}</mat-label><mat-select [(ngModel)]="limit" (selectionChange)="load()"><mat-option *ngFor="let size of [10,25,50,100]" [value]="size">{{size}}</mat-option></mat-select></mat-form-field>
+    <button class="btn btn-default" [disabled]="page === 0 || loading" (click)="previous()">{{'PREVIOUS_PAGE' | translate}}</button>
+    <span>{{page + 1}}</span>
+    <button class="btn btn-default" [disabled]="!hasMore || loading" (click)="next()">{{'NEXT_PAGE' | translate}}</button>
+  </div>
+</div>
+
+</div>

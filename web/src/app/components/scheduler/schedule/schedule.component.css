@@ -1,0 +1,42 @@
+.drivers_list {
+  display: flex;
+  flex-direction: row;
+  width: 98%;
+  max-width: 100%;
+  overflow-y: scroll;
+  margin: 0 1em;
+  margin-bottom: 1em;
+}
+
+.orders_list {
+  display: flex;
+  flex-direction: row;
+  width: 98%;
+  max-width: var(--windowsize);
+  overflow-y: scroll;
+  margin: 0 1em;
+  margin-bottom: 1em;
+}
+
+:root {
+  --windowsize: 1000px;
+}
+
+.cal-event-text-bold {
+  font-weight: bold;
+}
+
+.cal-event-text-margin {
+  margin-left: .3em;
+}
+
+
+.blink_me {
+  animation: blinker 1s linear infinite;
+}
+
+@keyframes blinker {
+  50% {
+    opacity: 0;
+  }
+}

@@ -1,0 +1,212 @@
+<div class="row">
+  <div class="col-md-12 col-sm-12 col-xs-12">
+    <div class="x_panel">
+      <div class="x_title">
+        <page-header *ngIf="!loading" title="{{ 'TASKS_FOR_PLANNING' | translate: {value1: planningFid} }}"
+                     icon="fas fa-tasks"
+                     [actionButtons]="[
+                     {label: 'ADD' | translate, icon: 'fas fa-plus', route: getRouteForNew(), enabled: hasValidStatus() && (hasPermission(constants.PERMISSION_ADMIN, user.role.permissions) || hasPermission(constants.PERMISSION_PLANNINGTASK_ADD, user.role.permissions))},
+                     {label: 'REMOVE' | translate, icon: 'fas fa-trash-alt', action: 'remove', enabled: this.selection.selected.length > 0 && (hasPermission(constants.PERMISSION_ADMIN, user.role.permissions) || hasPermission(constants.PERMISSION_PLANNINGTASK_DELETE, user.role.permissions))},
+                     {label: 'REFRESH' | translate, icon: 'fas fa-sync', action: 'refresh', enabled: true},
+                     {label: 'BACK_WORK_ORDERS' | translate, icon: 'fas fa-chevron-left', route: '/plannings', enabled: hasPermission(constants.PERMISSION_ADMIN, user.role.permissions) || hasPermission(constants.PERMISSION_PLANNINGS_HOME, user.role.permissions)}]"
+                     (onAction)="doMenuAction($event)">
+        </page-header>
+        <ul class="nav navbar-right panel_toolbox"></ul>
+        <div class="clearfix"></div>
+      </div>
+      <div class="x_content">
+        <div class="mat-elevation-z8">
+          <mat-form-field style="width: 100%; margin-top: 1em">
+<span matPrefix class="filter-search-icon"><i class="fas fa-search" aria-hidden="true"></i></span>
+            <input matInput [value]="filteredValue_last" (keyup)="applyFilter($event.target.value, $event.key)"
+                   placeholder="{{'SEARCH_RECORDS' | translate}}">
+            <app-filter-help matSuffix mode="basic"></app-filter-help>
+            </mat-form-field>
+          <ng-container *ngIf="!loading &&  dataSource.filteredData.length > 0">
+            <mat-table #table matSort [dataSource]="dataSource">
+
+              <ng-container matColumnDef="sel">
+                <mat-header-cell *matHeaderCellDef>
+                  <mat-checkbox (change)="$event ? masterToggle() : null"
+                                [checked]="selection.hasValue() && isAllSelected()"
+                                [indeterminate]="selection.hasValue() && !isAllSelected()">
+                  </mat-checkbox>
+                </mat-header-cell>
+                <mat-cell *matCellDef="let element">
+                  <mat-checkbox (click)="$event.stopPropagation()"
+                                (change)="$event ? selection.toggle(element) : null"
+                                [checked]="selection.isSelected(element)">
+                  </mat-checkbox>
+                </mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="id">
+                <mat-header-cell mat-sort-header="id" *matHeaderCellDef>ID</mat-header-cell>
+                <mat-cell *matCellDef="let element" [matTooltip]="element.fid">{{element.fid}}</mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="type">
+                <mat-header-cell mat-sort-header="type" *matHeaderCellDef>{{'TYPE' | translate}}</mat-header-cell>
+                <mat-cell *matCellDef="let element">
+                  <span *ngIf="element.type === 1" matTooltip="{{'TASK_LOAD' | translate}}" [attr.aria-label]="'TASK_LOAD' | translate"><i style="color: darkblue"
+                                                                                               class="fas fa-sign-in-alt" aria-hidden="true"></i></span>
+                  <span *ngIf="element.type === 2" matTooltip="{{'TASK_UNNLOAD' | translate}}" [attr.aria-label]="'TASK_UNNLOAD' | translate"><i style="color: green"
+                                                                                                  class="fas fa-sign-out-alt" aria-hidden="true"></i></span>
+                </mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="product">
+                <mat-header-cell mat-sort-header="product" *matHeaderCellDef>{{'PRODUCT' | translate}}</mat-header-cell>
+                <mat-cell *matCellDef="let element">{{element.product}}</mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="quantity">
+                <mat-header-cell mat-sort-header="quantity"
+                                 *matHeaderCellDef>{{'QUANTITY' | translate}}</mat-header-cell>
+                <mat-cell *matCellDef="let element">{{element.quantity}}</mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="clientName">
+                <mat-header-cell mat-sort-header="clientName"
+                                 *matHeaderCellDef>{{'CLIENT' | translate}}</mat-header-cell>
+                <mat-cell *matCellDef="let element">
+                  <span *ngIf="element.type === 2">{{element.clientName}}</span>
+                  <span *ngIf="element.type === 1">{{constants.DEFAULT_NO_VALUE_STRING}}</span>
+                </mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="locationName">
+                <mat-header-cell mat-sort-header="locationName"
+                                 *matHeaderCellDef>{{'LOCATION' | translate}}</mat-header-cell>
+                <mat-cell *matCellDef="let element">
+                  <span *ngIf="element.type === 2">{{element.locationName}}</span>
+                  <span *ngIf="element.type === 1">{{constants.DEFAULT_NO_VALUE_STRING}}</span>
+                </mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="terminalName">
+                <mat-header-cell mat-sort-header="terminalName"
+                                 *matHeaderCellDef>{{'TERMINAL' | translate}}</mat-header-cell>
+                <mat-cell *matCellDef="let element">
+                  <span *ngIf="element.type === 1">{{element.terminalName}}</span>
+                  <span *ngIf="element.type === 2">{{constants.DEFAULT_NO_VALUE_STRING}}</span>
+                </mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="caeNum">
+                <mat-header-cell mat-sort-header="caeNum" *matHeaderCellDef>{{'CAE_NUM' | translate}}</mat-header-cell>
+                <mat-cell *matCellDef="let element">
+                  <span *ngIf="element.type === 1">{{element.caeNum}}</span>
+                  <span *ngIf="element.type === 2">{{constants.DEFAULT_NO_VALUE_STRING}}</span>
+                </mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="caeName">
+                <mat-header-cell mat-sort-header="caeName" *matHeaderCellDef>{{'CAE' | translate}}</mat-header-cell>
+                <mat-cell *matCellDef="let element">
+                  <span *ngIf="element.type === 1">{{element.caeName}}</span>
+                  <span *ngIf="element.type === 2">{{constants.DEFAULT_NO_VALUE_STRING}}</span>
+                </mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="chargeOrderCode">
+                <mat-header-cell mat-sort-header="chargeOrderCode"
+                                 *matHeaderCellDef>{{'CODE' | translate}}</mat-header-cell>
+                <mat-cell *matCellDef="let element">
+                  <span *ngIf="element.type === 1">{{element.chargeOrderCode}}</span>
+                  <span *ngIf="element.type === 2">{{constants.DEFAULT_NO_VALUE_STRING}}</span>
+                </mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="address">
+                <mat-header-cell mat-sort-header="address" *matHeaderCellDef>{{'ADDRESS' | translate}}</mat-header-cell>
+                <mat-cell *matCellDef="let element"
+                          [matTooltip]="element.address">{{element.address}}</mat-cell>
+              </ng-container>
+
+              <!--<ng-container matColumnDef="tsPlanned">-->
+              <!--<mat-header-cell mat-sort-header="tsPlanned" *matHeaderCellDef>tsPlanned</mat-header-cell>-->
+              <!--<mat-cell *matCellDef="let element">-->
+              <!--<span *ngIf="element.tsPlanned>0">{{formatTimestampToDateTime(element.tsPlanned)}}</span>-->
+              <!--<span *ngIf="element.tsPlanned<=0">{{constants.DEFAULT_NO_VALUE_STRING}}</span>-->
+              <!--</mat-cell>-->
+              <!--</ng-container>-->
+
+              <!--<ng-container matColumnDef="tsReal">-->
+              <!--<mat-header-cell mat-sort-header="tsReal" *matHeaderCellDef>tsReal</mat-header-cell>-->
+              <!--<mat-cell *matCellDef="let element">-->
+              <!--<span *ngIf="element.tsReal>0">{{formatTimestampToDateTime(element.tsReal)}}</span>-->
+              <!--<span *ngIf="element.tsReal<=0">{{constants.DEFAULT_NO_VALUE_STRING}}</span>-->
+              <!--</mat-cell>-->
+              <!--</ng-container>-->
+
+              <ng-container matColumnDef="incidences">
+                <mat-header-cell mat-sort-header="incidences"
+                                 *matHeaderCellDef>{{'INCIDENCES' | translate}}</mat-header-cell>
+                <mat-cell *matCellDef="let element">
+                  <span *ngIf="element.incidences" style="cursor: pointer"></span>
+                  <a *ngIf="element.incidences" href="javascript:" class="info-number"
+                     (click)="goToPlanningTaskIncidences(element.id)">
+                    <!--<i class="fas fa-exclamation fa-1x" aria-hidden="true"></i>-->
+                    <span style="position: initial" class="badge bg-red">{{element.incidences.length}}</span>
+                  </a>
+                  <a *ngIf="!element.incidences" href="javascript:" class="info-number"
+                     (click)="goToPlanningTaskIncidences(element.id)">
+                    <span style="position: initial" class="badge bg-green">0</span>
+                  </a>
+                </mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="status">
+                <mat-header-cell mat-sort-header="status" *matHeaderCellDef>{{'STATUS' | translate}}</mat-header-cell>
+                <mat-cell *matCellDef="let element" style="cursor: pointer"
+                          (dblclick)="demoAccess.canEdit(element.id) && goLiveEditModeForStatus(element)">
+                  <span *ngIf="!element.editReviewStatus"
+                        [class]="mapStatusBadgeColor(element.status, statuses)">{{mapStatus(element.status, statuses)}}</span>
+
+                  <mat-form-field *ngIf="element.editReviewStatus" style="width: 80%;" floatLabel="auto">
+                    <mat-select id="task_{{element.fid}}" placeholder="{{'STATUS' | translate}}"
+                                (valueChange)="elementStatusChanges(element, $event)">
+                      <mat-option value="cancel">{{constants.DEFAULT_NO_VALUE_STRING}}</mat-option>
+                      <mat-option *ngFor="let status of statusesTo" value="{{status.id}}">
+                        <span [class]="mapStatusBadgeColor(status.id, statuses)">{{status.name}}</span>
+                      </mat-option>
+                    </mat-select>
+                  </mat-form-field>
+                </mat-cell>
+              </ng-container>
+
+              <ng-container matColumnDef="actions">
+                <mat-header-cell *matHeaderCellDef class="center-text">Actions</mat-header-cell>
+                <mat-cell *matCellDef="let element" class="center-text">
+                  <!--<button [disabled]="!(hasPermission(constants.PERMISSION_ADMIN, user.role.permissions) || hasPermission(constants.PERMISSION_PLANNINGTASK_VIEW, user.role.permissions))"-->
+                  <!--class="btn" style="margin-bottom: 0px;margin-right: 0px" matTooltip="View incidences" (click)="goToPlanningTaskIncidences(element.id)"><i class="far fa-eye" aria-hidden="true"></i></button>-->
+                  <button class="btn" [disabled]="!demoAccess.canEdit(element.id) || !(hasPermission(constants.PERMISSION_ADMIN, user.role.permissions) || hasPermission(constants.PERMISSION_PLANNINGTASK_EDIT, user.role.permissions))" [routerLink]="['/tasks', element.id, 'edit']" [matTooltip]="'EDIT' | translate" [attr.aria-label]="'EDIT' | translate"><i class="fas fa-edit" aria-hidden="true"></i></button>
+                  <button [disabled]="!demoAccess.canEdit(element.id) || element.status !== _planningTask.STATUS_GENERATED ||
+                                      !(hasPermission(constants.PERMISSION_ADMIN, user.role.permissions) ||
+                                      hasPermission(constants.PERMISSION_PLANNINGTASK_DELETE, user.role.permissions))"
+                          class="btn" style="margin-bottom: 0px;margin-right: 0px" matTooltip="{{'REMOVE' | translate}}" [attr.aria-label]="'REMOVE' | translate"
+                          (click)="beforeRemove(element.id, element.fid)"><i class="fas fa-trash-alt" aria-hidden="true"></i></button>
+                </mat-cell>
+              </ng-container>
+
+              <mat-header-row
+                *matHeaderRowDef="['sel', 'id', 'type', 'product', 'quantity', 'clientName', 'locationName', 'terminalName', 'caeNum', 'caeName', 'chargeOrderCode', 'address', 'status', 'incidences', 'actions']"></mat-header-row>
+              <mat-row
+                *matRowDef="let row; columns: ['sel', 'id', 'type', 'product', 'quantity', 'clientName', 'locationName', 'terminalName', 'caeNum', 'caeName', 'chargeOrderCode', 'address', 'status', 'incidences', 'actions']"></mat-row>
+            </mat-table>
+
+            <mat-paginator #paginator [length]="dataSource.data.length" [pageSize]="20" [pageSizeOptions]="[5, 10, 20]"
+                           showFirstLastButtons></mat-paginator>
+          </ng-container>
+          <ng-container *ngIf="!loading && dataSource.filteredData.length === 0">
+            <p>{{'NODATA' | translate}}</p>
+          </ng-container>
+          <ng-container *ngIf="loading">
+            <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,161 @@
+<div class="row">
+  <div class="col-md-12 col-sm-12 col-xs-12">
+    <div class="x_panel">
+      <div class="x_title">
+        <page-header title="{{ 'VIEW_LOCATIONS' | translate}}" icon="fas fa-eye"></page-header>
+        <ul class="nav navbar-right panel_toolbox"></ul>
+        <div class="clearfix"></div>
+      </div>
+      <div class="x_content">
+        <ng-container *ngIf="loading">
+          <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+        </ng-container>
+        <ng-container *ngIf="!loading">
+          <div class="form-horizontal form-label-left">
+            <div class="form-group">
+              <label class="control-label col-md-3 col-sm-3 col-xs-12" for="id">ID
+              </label>
+              <div class="col-md-6 col-sm-6 col-xs-12">
+                <mat-form-field style="width: 100%;" floatLabel="auto">
+                  <input matInput id="id" type="text" maxlength="40" placeholder="Id" disabled
+                         value="{{location.fid}}"/>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="control-label col-md-3 col-sm-3 col-xs-12" for="name">{{'NAME' | translate}}
+              </label>
+              <div class="col-md-6 col-sm-6 col-xs-12">
+                <mat-form-field style="width: 100%;" floatLabel="auto">
+                  <input matInput id="name" type="text" maxlength="255" placeholder="{{'NAME' | translate}}" disabled
+                         value="{{location.name}}"/>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="control-label col-md-3 col-sm-3 col-xs-12" for="address">{{'ADDRESS' | translate}}
+              </label>
+              <div class="col-md-6 col-sm-6 col-xs-12">
+                <mat-form-field style="width: 100%;" floatLabel="auto">
+                  <input matInput id="address" type="text" maxlength="255" placeholder="{{'ADDRESS' | translate}}"
+                         disabled value="{{location.address}}"/>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="control-label col-md-3 col-sm-3 col-xs-12" for="latitude">{{'LATITUDE' | translate}}
+              </label>
+              <div class="col-md-6 col-sm-6 col-xs-12">
+                <mat-form-field style="width: 100%;" floatLabel="auto">
+                  <input matInput id="latitude" type="number" maxlength="40" placeholder="{{'LATITUDE' | translate}}"
+                         disabled value="{{location.latitude}}"/>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="control-label col-md-3 col-sm-3 col-xs-12" for="longitude">{{'LONGITUDE' | translate}}
+              </label>
+              <div class="col-md-6 col-sm-6 col-xs-12">
+                <mat-form-field style="width: 100%;" floatLabel="auto">
+                  <input matInput id="longitude" type="number" maxlength="40" placeholder="{{'LONGITUDE' | translate}}"
+                         disabled value="{{location.longitude}}"/>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="control-label col-md-3 col-sm-3 col-xs-12" for="contactName">{{'CONTACT_NAME' | translate}}
+              </label>
+              <div class="col-md-6 col-sm-6 col-xs-12">
+                <mat-form-field style="width: 100%;" floatLabel="auto">
+                  <input matInput id="contactName" type="text" maxlength="40"
+                         placeholder="{{'CONTACT_NAME' | translate}}" disabled value="{{location.contactName}}"/>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="control-label col-md-3 col-sm-3 col-xs-12"
+                     for="contactPhone">{{'CONTACT_PHONE' | translate}}
+              </label>
+              <div class="col-md-6 col-sm-6 col-xs-12">
+                <mat-form-field style="width: 100%;" floatLabel="auto">
+                  <input matInput id="contactPhone" type="text" maxlength="40"
+                         placeholder="{{'CONTACT_PHONE' | translate}}" disabled value="{{location.contactPhone}}"/>
+                </mat-form-field>
+              </div>
+            </div>
+
+
+            <div class="form-group">
+              <label class="control-label col-md-3 col-sm-3 col-xs-12" for="hoseType">{{'HOSE_TYPE' | translate}}
+              </label>
+              <div class="col-md-6 col-sm-6 col-xs-12">
+                <mat-form-field style="width: 100%;" floatLabel="auto">
+                  <input matInput id="hoseType" type="text" maxlength="40" placeholder="{{'HOSE_TYPE' | translate}}"
+                         disabled value="{{location.hoseType}}"/>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="control-label col-md-3 col-sm-3 col-xs-12"
+                     for="connectionType">{{'CONNECTION_TYPE' | translate}}
+              </label>
+              <div class="col-md-6 col-sm-6 col-xs-12">
+                <mat-form-field style="width: 100%;" floatLabel="auto">
+                  <input matInput id="connectionType" type="text" maxlength="40"
+                         placeholder="{{'CONNECTION_TYPE' | translate}}" disabled value="{{location.connectionType}}"/>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="control-label col-md-3 col-sm-3 col-xs-12" for="notes">{{'NOTES' | translate}}
+              </label>
+              <div class="col-md-6 col-sm-6 col-xs-12">
+                <mat-form-field style="width: 100%;" floatLabel="auto">
+                  <textarea style="resize: none" matInput id="notes" type="text" maxlength="1024"
+                            placeholder="{{'NOTES' | translate}}" disabled value="{{location.notes}}"></textarea>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin: 0 0 20px;">
+              <label class="control-label col-md-3 col-sm-3 col-xs-12" for="bases">{{'BASES' | translate}}
+              </label>
+              <div class="col-md-6 col-sm-6 col-xs-12">
+                <div class="cisvia-list" id="bases">
+                  <div class="cisvia-list-row" *ngFor="let base of location.basesList"> {{base.name}} </div>
+                </div>
+              </div>
+            </div>
+
+            <ng-container *ngIf="showButtons">
+              <div class="ln_solid"></div>
+              <div class="form-group">
+                <div class="col-md-6 col-sm-6 col-xs-12 col-md-offset-3">
+                  <button type="button" class="btn btn-default submit"
+                          (click)="cancel()">{{'BACK' | translate}}</button>
+                </div>
+              </div>
+            </ng-container>
+            <ng-container *ngIf="!showButtons">
+              <div class="ln_solid"></div>
+              <div class="form-group">
+                <div class="col-md-6 col-sm-6 col-xs-12 col-md-offset-3">
+                  <button type="button" class="btn btn-default submit"
+                          (click)="close()">{{'CLOSE' | translate}}</button>
+                </div>
+              </div>
+            </ng-container>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+</div>

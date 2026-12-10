@@ -1,0 +1,217 @@
+<div class="row">
+  <div class="col-md-12 col-sm-12 col-xs-12">
+    <div class="x_panel">
+      <div class="x_title">
+        <page-header title="{{ 'SCHEDULER' | translate}}" icon="fas fa-clock"
+                     [actionButtons]="[{label: 'REFRESH' | translate, icon: 'fas fa-sync', action: 'refresh', enabled: true}]"
+                     (onAction)="doMenuAction($event)">
+        </page-header>
+        <ul class="nav navbar-right panel_toolbox"></ul>
+        <div class="clearfix"></div>
+      </div>
+      <ng-container *ngIf="!loading">
+
+        <div class="scheduler-calendar" [hidden]="!showCalendar">
+          <form [formGroup]="form" class="scheduler-filters">
+            <div class="scheduler-field">
+              <label for="driver-group">{{'GROUP_DRIVERS' | translate}}</label>
+              <ng-select labelForId="driver-group" [items]="driverGroups" [(ngModel)]="selectedGroup"
+                [ngModelOptions]="{standalone: true}" bindLabel="name" bindValue="name"
+                (ngModelChange)="updateUsers()" appendTo="body" [placeholder]="'CALENDAR_ALL_DRIVERS' | translate"
+                [notFoundText]="'NODATA' | translate" [clearAllText]="'REMOVE_SELECTED' | translate" [clearable]="true"></ng-select>
+            </div>
+            <div class="scheduler-field scheduler-driver-field">
+              <label for="calendar-drivers">{{'DRIVERS' | translate}}</label>
+              <ng-select labelForId="calendar-drivers" [items]="users" [(ngModel)]="selectedUsers"
+                [multiple]="true" bindLabel="name" bindValue="id" formControlName="user"
+                (ngModelChange)="updateCalendarUsers2()" [closeOnSelect]="false" appendTo="body"
+                [placeholder]="'DRIVERS' | translate" [notFoundText]="'NODATA' | translate" [clearAllText]="'REMOVE_SELECTED' | translate">
+                <ng-template ng-option-tmp let-item="item">{{item.name}} {{item.surname}}</ng-template>
+                <ng-template ng-multi-label-tmp let-items="items">
+                  <span class="scheduler-selection">{{items.length}} {{'CALENDAR_SELECTED' | translate}}</span>
+                </ng-template>
+              </ng-select>
+            </div>
+            <div class="scheduler-field scheduler-date-field">
+              <label for="calendar-date">{{'DATE' | translate}}</label>
+              <input id="calendar-date" type="date" class="form-control"
+                [value]="dateFormat(currentCalendarDay, 'YYYY-MM-DD')" (change)="selectCalendarDate($any($event.target).value)">
+            </div>
+          </form>
+          <div class="calendar-legend" [attr.aria-label]="'STATUS' | translate">
+            <span *ngFor="let status of planningStatuses"><i [style.background]="eventColor(status.id)" aria-hidden="true"></i>{{status.name}}</span>
+          </div>
+          <div #calendarEl class="calendar-surface" [attr.aria-busy]="calendarLoading">
+            <div class="calendar-progress"><mat-progress-bar *ngIf="calendarLoading" mode="indeterminate"></mat-progress-bar></div>
+            <p *ngIf="!resources?.length" class="calendar-empty" role="status">{{'CALENDAR_SELECT_DRIVERS' | translate}}</p>
+            <app-dispatch-calendar [day]="currentCalendarDay" [resources]="resources || []" [events]="events"
+              [buttons]="customButtons" [locale]="locale" (selectEvent)="eventClick({event: $event})"
+              (selectSlot)="dateClick($event)"></app-dispatch-calendar>
+          </div>
+        </div>
+
+        <!--        ORDER LIST -->
+
+        <div class="col-md-12 col-sm-12 col-xs-12" [style.display]="!showCalendar ? 'block' : 'none'">
+
+          <div class="mat-elevation-z8" style="min-height: 6em; padding-top: 1em;">
+            <mat-form-field style="width: 100%;">
+<span matPrefix class="filter-search-icon"><i class="fas fa-search" aria-hidden="true"></i></span>
+              <input matInput [value]="filteredOrders_last" (keyup)="applyOrdersFilter($event.target.value, $event.key)"
+                     placeholder="{{'SEARCH_RECORDS' | translate}}">
+              <app-filter-help matSuffix mode="date"></app-filter-help>
+            </mat-form-field>
+          </div>
+
+          <div class="mat-elevation-z8">
+
+            <div style="margin-top: 1em;margin-bottom: 1em;padding-bottom: 1em;padding-top: 1em;min-height: 5em;">
+              <div class="pull-right">
+                <button matTextSuffix class="btn btn-dark" (click)="switchView()">{{'VIEW_CALENDAR' | translate}}</button>
+              </div>
+            </div>
+
+            <div #containerEl>
+              <p-table #dataTable [value]="dataSource.data" [rows]="10" [paginator]="true"
+                       responsiveLayout="scroll"
+                       [pageLinks]="5" [rowsPerPageOptions]="[5,10,20]"
+                       [totalRecords]="totalRecords" [lazy]="true" (onLazyLoad)="loadLazy($event)"
+                       [columns]="cols" [reorderableColumns]="true"
+                       [resizableColumns]="true" columnResizeMode="expand"
+                       [scrollable]="true" tableStyleClass="scheduler-table"
+              >
+                <ng-template pTemplate="colgroup" let-columns>
+                  <colgroup>
+                    <ng-container *ngFor="let col of columns">
+                      <col *ngIf="col.header === 'SEL'" style="width: 5em">
+                      <col *ngIf="col.header === 'CLIENTS'" style="width: 20em">
+                      <col *ngIf="col.header === 'ORDER'" style="width: 20em">
+                      <col *ngIf="col.header === 'DATE'" style="width: 8em">
+                      <col *ngIf="col.header === 'DATE_FROM'" style="width: 7em">
+                      <col *ngIf="col.header === 'DATE_TO'" style="width: 7em">
+                      <col *ngIf="col.header === 'BASE'" style="width: 8em">
+                      <col *ngIf="col.header === 'TERMINAL'" style="width: 8em">
+                      <col *ngIf="col.header === 'CAE'" style="width: 8em">
+                      <col *ngIf="col.header === 'STATUS'" style="width: 8em">
+                    </ng-container>
+                  </colgroup>
+                </ng-template>
+
+                <ng-template pTemplate="header" let-columns>
+                  <tr>
+                    <ng-container *ngFor="let col of columns">
+                      <th *ngIf="col.header === 'SEL'" pReorderableColumn></th>
+                      <th *ngIf="col.header === 'CLIENTS'"
+                          pReorderableColumn pResizableColumn>{{col.header | translate}}
+                      </th>
+                      <th *ngIf="col.header === 'ORDER'"
+                          pReorderableColumn pResizableColumn>{{col.header | translate}}
+                      </th>
+                      <th *ngIf="col.header === 'DATE'"
+                          pReorderableColumn pResizableColumn>{{col.header | translate}}
+                      </th>
+                      <th *ngIf="col.header === 'DATE_FROM'"
+                          pReorderableColumn pResizableColumn>{{col.header | translate}}
+                      </th>
+                      <th *ngIf="col.header === 'DATE_TO'"
+                          pReorderableColumn pResizableColumn>{{col.header | translate}}
+                      </th>
+                      <th *ngIf="col.header === 'BASE'"
+                          pReorderableColumn pResizableColumn>{{col.header | translate}}</th>
+                      <th *ngIf="col.header === 'TERMINAL'"
+                          pReorderableColumn pResizableColumn>{{col.header | translate}}</th>
+                      <th *ngIf="col.header === 'CAE'"
+                          pReorderableColumn pResizableColumn>{{col.header | translate}}</th>
+                      <th *ngIf="col.header === 'STATUS'"
+                          pReorderableColumn pResizableColumn [pSortableColumn]="col.field">{{col.header | translate}}
+                      </th>
+                    </ng-container>
+                  </tr>
+                </ng-template>
+
+                <ng-template pTemplate="body" let-rowData let-columns="columns" let-index="rowIndex">
+
+                  <tr [pReorderableRow]="index" [id]="rowData['id']">
+                    <ng-container *ngFor="let col of columns">
+
+                      <td *ngIf="col.field === 'sel'">
+                        <button matTextSuffix class="btn btn-default"
+                                (click)="$event.preventDefault();selectOrder(rowData['id'])"><i
+                          class="far fa-hand-paper" aria-hidden="true"></i></button>
+                      </td>
+
+                      <td *ngIf="col.field === 'clients'" (click)="showClientsInformation(rowData)"
+                          style="cursor: pointer">
+                            <span *ngIf="rowData[col.field]">
+                              <a *ngFor="let client of rowData[col.field]">
+                                <p class="p-no-margin">
+                                  {{printClient(client)}}
+                                </p>
+                                <p class="p-no-margin" *ngFor="let product of client.products">
+                                  <b>{{formatProductOfOrder(product)}}</b>
+                                  <span *ngIf="rowData[col.field] === _order.STATUS_CONSTRUCTION">
+                                    <span *ngIf="!product.matched"
+                                          style="color: grey; margin-left: 1em">{{formatPendingQuantityProductOfOrder(product)}}</span>
+                                    <span *ngIf="product.matched" style="margin-left: 1em">
+                                      <i class="fas fa-check" style="color: greenyellow; margin-left: 1em" aria-hidden="true"></i>
+                                    </span>
+                                  </span>
+                                </p>
+                              </a>
+                            </span>
+                        <span *ngIf="!rowData[col.field]">{{constants.DEFAULT_NO_VALUE_STRING}}</span>
+                      </td>
+
+                      <td *ngIf="col.field === 'fid'">
+                        {{rowData[col.field]}}
+                      </td>
+
+                      <td *ngIf="col.field === 'date'">
+                        {{dateFormat(rowData[col.field], 'DD/MM/YYYY')}}
+                      </td>
+
+                      <td *ngIf="col.field === 'dateFrom'">
+                        {{dateFormat(rowData[col.field], 'HH:mm:ss')}}
+                      </td>
+
+                      <td *ngIf="col.field === 'dateTo'">
+                        {{dateFormat(rowData[col.field], 'HH:mm:ss')}}
+                      </td>
+
+                      <td *ngIf="col.field === 'terminal'">
+                        <a *ngIf="rowData[col.field]"
+                           routerLink="/terminals/{{rowData[col.field].id}}/view">{{rowData[col.field].name }}</a>
+                        <span *ngIf="!rowData[col.field]">{{constants.DEFAULT_NO_VALUE_STRING}}</span>
+                      </td>
+
+                      <td *ngIf="col.field === 'base'">
+                        <span>{{constants.DEFAULT_NO_VALUE_STRING}}</span>
+                      </td>
+
+                      <td *ngIf="col.field === 'cae'">
+                        <a *ngIf="rowData[col.field]"
+                           routerLink="/caes/{{rowData[col.field].id}}/view">{{rowData[col.field].name }}</a>
+                        <span *ngIf="!rowData[col.field]">{{constants.DEFAULT_NO_VALUE_STRING}}</span>
+                      </td>
+
+                      <td *ngIf="col.field === 'status'">
+                        <span
+                          [class]="'badge, ' + mapStatusBadgeColor(rowData[col.field], orderStatuses)">{{mapStatus(rowData[col.field], orderStatuses)}}</span>
+                      </td>
+
+                    </ng-container>
+                  </tr>
+
+                </ng-template>
+              </p-table>
+            </div>
+
+          </div>
+        </div>
+      </ng-container>
+      <ng-container *ngIf="loading">
+        <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+      </ng-container>
+    </div>
+  </div>
+</div>

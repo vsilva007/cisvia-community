@@ -1,0 +1,186 @@
+<div class="row">
+  <div class="col-md-12 col-sm-12 col-xs-12">
+    <div class="x_panel">
+      <div class="x_title">
+        <page-header title="{{ 'EDIT_LOCATIONS' | translate}}" icon="fas fa-edit"></page-header>
+        <ul class="nav navbar-right panel_toolbox"></ul>
+        <div class="clearfix"></div>
+      </div>
+      <div class="x_content">
+        <ng-container *ngIf="loading">
+          <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+        </ng-container>
+        <ng-container *ngIf="!loading">
+          <div data-parsley-validate class="form-horizontal form-label-left" style="margin-top: 1em">
+            <form [formGroup]="form" (ngSubmit)="submitForm()">
+              <div class="form-group">
+                <label class="control-label col-md-3 col-sm-3 col-xs-12" for="name">{{'NAME' | translate}} <span
+                  class="required">*</span>
+                </label>
+                <div class="col-md-6 col-sm-6 col-xs-12">
+                  <mat-form-field style="width: 100%;">
+                    <input matInput id="name" type="text" maxlength="255" formControlName="name"
+                           placeholder="{{'NAME' | translate}}" autocomplete="off" (keyup)="revalidateField('name')"/>
+                  </mat-form-field>
+                  <span class="help-error-block" [hidden]="!errors.name.error">{{errors.name.errorTag | translate}}</span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="control-label col-md-3 col-sm-3 col-xs-12" for="address">{{'ADDRESS' | translate}} <span
+                  class="required">*</span>
+                </label>
+                <div class="col-md-6 col-sm-6 col-xs-12">
+                  <div class="location-address-search"><mat-form-field style="width: 100%;">
+                    <input matInput id="address" type="text" maxlength="160" formControlName="address"
+                           placeholder="{{'ADDRESS' | translate}}"
+                           autocomplete="off"/></mat-form-field><button type="button" class="btn btn-default" (click)="searchLocation()"><i class="fas fa-search" aria-hidden="true"></i> {{'SEARCH' | translate}}</button></div>
+                  <span class="help-error-block" [hidden]="!errors.address.error">{{errors.address.errorTag | translate}}</span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="control-label col-md-3 col-sm-3 col-xs-12" for="latitude">{{'LATITUDE' | translate}} <span
+                  class="required">*</span>
+                </label>
+                <div class="col-md-6 col-sm-6 col-xs-12">
+                  <mat-form-field style="width: 100%;">
+                    <input matInput id="latitude" type="number" maxlength="60" formControlName="latitude"
+                           placeholder="{{'LATITUDE' | translate}}"
+                           autocomplete="off"/>
+                  </mat-form-field>
+                  <span class="help-error-block" [hidden]="!errors.latitude.error">{{errors.latitude.errorTag | translate}}</span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="control-label col-md-3 col-sm-3 col-xs-12" for="longitude">{{'LONGITUDE' | translate}}
+                  <span class="required">*</span>
+                </label>
+                <div class="col-md-6 col-sm-6 col-xs-12">
+                  <mat-form-field style="width: 100%;">
+                    <input matInput id="longitude" type="number" maxlength="60" formControlName="longitude"
+                           placeholder="{{'LONGITUDE' | translate}}"
+                           autocomplete="off"/>
+                  </mat-form-field>
+                  <span class="help-error-block" [hidden]="!errors.longitude.error">{{errors.longitude.errorTag | translate}}</span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="control-label col-md-3 col-sm-3 col-xs-12"
+                       for="contactName">{{'CONTACT_NAME' | translate}} <span class="required">*</span>
+                </label>
+                <div class="col-md-6 col-sm-6 col-xs-12">
+                  <mat-form-field style="width: 100%;">
+                    <input matInput id="contactName" type="text" maxlength="40" formControlName="contactName"
+                           placeholder="{{'CONTACT_NAME' | translate}}" autocomplete="off"
+                           (keyup)="revalidateField('contactName')"/>
+                  </mat-form-field>
+                  <span class="help-error-block"
+                        [hidden]="!errors.contactName.error">{{errors.contactName.errorTag | translate}}</span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="control-label col-md-3 col-sm-3 col-xs-12"
+                       for="contactPhone">{{'CONTACT_PHONE' | translate}} <span class="required">*</span>
+                </label>
+                <div class="col-md-6 col-sm-6 col-xs-12">
+                  <mat-form-field style="width: 100%;">
+                    <input matInput id="contactPhone" type="text" maxlength="40" formControlName="contactPhone"
+                           placeholder="{{'CONTACT_PHONE' | translate}}" autocomplete="off"
+                           (keyup)="revalidateField('contactPhone')"/>
+                  </mat-form-field>
+                  <span class="help-error-block"
+                        [hidden]="!errors.contactPhone.error">{{errors.contactPhone.errorTag | translate}}</span>
+                </div>
+              </div>
+
+
+              <div class="form-group">
+                <label class="control-label col-md-3 col-sm-3 col-xs-12" for="hoseType">{{'HOSE_TYPE' | translate}}
+                </label>
+                <div class="col-md-6 col-sm-6 col-xs-12">
+                  <mat-form-field style="width: 100%;">
+                    <mat-select id="hoseType" formControlName="hoseType" placeholder="{{'HOSE_TYPE' | translate}}">
+                      <mat-option>{{constants.DEFAULT_NO_VALUE_STRING}}</mat-option>
+                      <mat-option *ngFor="let hoseType of hoseTypes"
+                                  value="{{hoseType.name}}">{{hoseType.name}}</mat-option>
+                    </mat-select>
+                  </mat-form-field>
+                  <span class="help-error-block" [hidden]="!errors.hoseType.error">{{errors.hoseType.errorTag | translate}}</span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="control-label col-md-3 col-sm-3 col-xs-12"
+                       for="connectionType">{{'CONNECTION_TYPE' | translate}}
+                </label>
+                <div class="col-md-6 col-sm-6 col-xs-12">
+                  <mat-form-field style="width: 100%;">
+                    <input matInput id="connectionType" type="text" maxlength="40" formControlName="connectionType"
+                           placeholder="{{'CONNECTION_TYPE' | translate}}" autocomplete="off"
+                           (keyup)="revalidateField('connectionType')"/>
+                  </mat-form-field>
+                  <span class="help-error-block"
+                        [hidden]="!errors.connectionType.error">{{errors.connectionType.errorTag | translate}}</span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="control-label col-md-3 col-sm-3 col-xs-12" for="notes">{{'NOTES' | translate}}
+                </label>
+                <div class="col-md-6 col-sm-6 col-xs-12">
+                  <mat-form-field style="width: 100%;">
+                    <textarea matInput id="notes" type="text" maxlength="1024" formControlName="notes"
+                              placeholder="{{'NOTES' | translate}}" autocomplete="off"
+                              (keyup)="revalidateField('notes')"></textarea>
+                  </mat-form-field>
+                  <span class="help-error-block" [hidden]="!errors.notes.error">{{errors.notes.errorTag | translate}}</span>
+                </div>
+              </div>
+
+              <div class="form-group" style="margin: 0 0 20px;">
+                <label class="control-label col-md-3 col-sm-3 col-xs-12" for="bases">{{'BASES' | translate}} <span
+                  class="required">*</span>
+                </label>
+                <div class="col-md-6 col-sm-6 col-xs-12">
+                  <p-pickList [sourceAriaLabel]="'AVAILABLE' | translate" [targetAriaLabel]="'SELECTED' | translate"
+                              [rightButtonAriaLabel]="'MOVE_SELECTED' | translate" [allRightButtonAriaLabel]="'MOVE_ALL' | translate"
+                              [leftButtonAriaLabel]="'REMOVE_SELECTED' | translate" [allLeftButtonAriaLabel]="'REMOVE_ALL' | translate" id="bases" [source]="availableBases" [target]="selectedBases"
+                              sourceHeader="{{'AVAILABLE' | translate}}" targetHeader="{{'SELECTED' | translate}}"
+                              sourceFilterPlaceholder="{{'SEARCH_BY_NAME' | translate}}"
+                              targetFilterPlaceholder="{{'SEARCH_BY_NAME' | translate}}"
+                              [showSourceControls]="false" [showTargetControls]="false"
+                              (onMoveToSource)="orderAvailableBases()" (onMoveToTarget)="orderSelectedBases()"
+                              [metaKeySelection]="false"
+                              [responsive]="true" breakpoint="1100px" filterBy="name">
+                    <ng-template #item let-base>
+                      <div class="ui-helper-clearfix">
+                        <div>{{base.name}}</div>
+                      </div>
+                    </ng-template>
+                  </p-pickList>
+                  <span class="help-error-block" [hidden]="!errors.bases.error">{{errors.bases.errorTag | translate}}</span>
+                </div>
+              </div>
+
+              <server-exception [error]="serverError" *ngIf="serverError"></server-exception>
+              <div class="ln_solid"></div>
+              <div class="form-group">
+                <div class="col-md-6 col-sm-6 col-xs-12 col-md-offset-3">
+                  <button type="submit" class="btn btn-primary submit">{{'CONFIRM' | translate}}</button>
+                  <button type="button" class="btn btn-default submit"
+                          (click)="resetForm()">{{'RESET' | translate}}</button>
+                  <button type="button" class="btn btn-default submit"
+                          (click)="cancel()">{{'CANCEL' | translate}}</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+</div>

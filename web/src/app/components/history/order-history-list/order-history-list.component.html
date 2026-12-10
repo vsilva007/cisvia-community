@@ -1,0 +1,169 @@
+<div class="row">
+  <div class="col-md-12 col-sm-12 col-xs-12">
+    <div class="x_panel">
+      <div class="x_title">
+        <page-header title="{{ 'ORDERS_HISTORY' | translate}}" icon="fas fa-shopping-cart"
+                     [actionButtons]="[
+                      {label: 'DEHISTORY' | translate, icon: 'fas fa-outdent', action: 'dehistorize', enabled: this.selection.selected.length > 0 && (hasPermission(constants.PERMISSION_ADMIN, user.role.permissions) || hasPermission(constants.PERMISSION_HISTORY_ORDERS_UNHISTORY, user.role.permissions))},
+                      {label: 'REFRESH' | translate, icon: 'fas fa-sync', action: 'refresh', enabled: true},
+                      {label: 'EXPORT' | translate, icon: 'fas fa-file-export', action: 'export', enabled: hasPermission(constants.PERMISSION_ADMIN, user.role.permissions) || hasPermission(constants.PERMISSION_HISTORY_ORDERS_EXPORT, user.role.permissions)}
+                     ]"
+                     (onAction)="doMenuAction($event)">
+        </page-header>
+        <ul class="nav navbar-right panel_toolbox"></ul>
+        <div class="clearfix"></div>
+      </div>
+      <div class="x_content">
+        <div class="mat-elevation-z8">
+          <div data-parsley-validate class="form-horizontal form-label-left col-md-12 col-sm-12 col-xs-12"
+               style="margin-top: 1em; margin-bottom: 1em">
+            <form [formGroup]="form">
+              <div class="control-label col-md-4 col-sm-4 col-xs-12" style="margin-top: .5em">
+                {{'DATE_HISTORY' | translate}}
+              </div>
+              <div class="col-md-3 col-sm-3 col-xs-12">
+                <mat-form-field style="width: 100%;">
+                  <input matInput id="date" [owlDateTime]="dt" [owlDateTimeTrigger]="dt" [selectMode]="'range'" #owlDate
+                         formControlName="date" placeholder="{{'DATE' | translate}}" autocomplete="off"
+                         (click)="revalidateField('date')"/>
+                  <span matTextSuffix><i class="fas fa-calendar-alt" aria-hidden="true"></i></span>
+                </mat-form-field>
+                <owl-date-time #dt [pickerMode]="'dialog'" [pickerType]="'calendar'"
+                               [firstDayOfWeek]="1"></owl-date-time>
+                <span class="help-error-block" [hidden]="!errors.date.error">{{errors.date.errorTag | translate}}</span>
+              </div>
+              <div class="col-md-4 col-sm-4 col-xs-12" style="margin-top: .5em">
+                <a (click)="confirm()" class="btn btn-primary"><i class="fas fa-check" aria-hidden="true"></i> {{'CONFIRM' | translate}}
+                </a>
+                <a (click)="resetForm()" class="btn btn-default"><i class="fas fa-ban" aria-hidden="true"></i> {{'RESET' | translate}}</a>
+              </div>
+            </form>
+          </div>
+
+          <mat-form-field style="width: 100%; margin-top: 1em">
+<span matPrefix class="filter-search-icon"><i class="fas fa-search" aria-hidden="true"></i></span>
+            <input matInput [value]="filteredOrders_last" (keyup)="applyFilter($event.target.value, $event.key)"
+                   placeholder="{{'SEARCH_RECORDS' | translate}}">
+            <app-filter-help matSuffix mode="date"></app-filter-help>
+            </mat-form-field>
+
+          <ng-container *ngIf="!loading && dataSource.filteredData.length > 0">
+
+            <p-table styleClass="orders-table history-cards" #dataTable [value]="dataSource.data" [rows]="10" [paginator]="true"
+                     responsiveLayout="scroll"
+                     [pageLinks]="5" [rowsPerPageOptions]="[5,10,20]">
+              <ng-template pTemplate="header">
+                <tr>
+                  <th width="3%">
+                    <mat-checkbox (change)="$event ? masterToggle() : null"
+                                  [checked]="selection.hasValue() && isAllSelected()"
+                                  [indeterminate]="selection.hasValue() && !isAllSelected()">
+                    </mat-checkbox>
+                  </th>
+                  <th style="width: 7%">ID</th>
+                  <th style="width: 30%">{{'CLIENTS' | translate}}</th>
+                  <th>{{'TERMINAL' | translate}}</th>
+                  <th>{{'CAE' | translate}}</th>
+                  <th>{{'DATE' | translate}}</th>
+                  <th>{{'DATE_FROM' | translate | titlecase}}</th>
+                  <th>{{'DATE_TO' | translate | titlecase}}</th>
+                  <th>{{'UPDATED' | translate}}</th>
+                  <th style="width: 10%">{{'STATUS' | translate}}</th>
+                  <th style="width: 12%; text-align: center">{{'ACTIONS' | translate}}</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-order>
+                <tr>
+                  <td>
+                    <mat-checkbox (click)="$event.stopPropagation()"
+                                  (change)="$event ? selection.toggle(order) : null"
+                                  [checked]="selection.isSelected(order)">
+                    </mat-checkbox>
+                  </td>
+
+                  <td class="entity-fid">
+                    {{order.fid}}
+                  </td>
+
+                  <td class="order-clients" (click)="showClientsInformation(order)" style="cursor: pointer" [attr.data-label]="'CLIENTS' | translate">
+                    <!--<a *ngIf="order.clients"  >{{printClients(order.clients)}}</a>-->
+                    <span *ngIf="order.clients">
+                      <a *ngFor="let client of order.clients">
+                        <p class="p-no-margin">
+                          {{printClient(client)}}
+                        </p>
+                        <p class="p-no-margin" *ngFor="let product of client.products">
+                          <b>{{formatProductOfOrder(product)}}</b>
+                          <span *ngIf="order.status === _order.STATUS_CONSTRUCTION">
+                            <span *ngIf="!product.matched"
+                                  style="color: grey; margin-left: 1em">{{formatPendingQuantityProductOfOrder(product)}}</span>
+                            <span *ngIf="product.matched" style="margin-left: 1em">
+                              <i class="fas fa-check" style="color: greenyellow; margin-left: 1em" aria-hidden="true"></i>
+                            </span>
+                          </span>
+                        </p>
+                      </a>
+                    </span>
+                    <span *ngIf="!order.clients">{{constants.DEFAULT_NO_VALUE_STRING}}</span>
+                  </td>
+
+                  <td [attr.data-label]="'TERMINAL' | translate">
+                    <a *ngIf="order.terminal"
+                       routerLink="/terminals/{{order.terminal.id}}/view">{{order.terminal.name }}</a>
+                    <span *ngIf="!order.terminal">{{constants.DEFAULT_NO_VALUE_STRING}}</span>
+                  </td>
+
+                  <td [attr.data-label]="'CAE' | translate">
+                    <a *ngIf="order.cae" routerLink="/caes/{{order.cae.id}}/view">{{order.cae.name }}</a>
+                    <span *ngIf="!order.cae">{{constants.DEFAULT_NO_VALUE_STRING}}</span>
+                  </td>
+
+                  <td [attr.data-label]="'DATE' | translate">
+                    <span class="cell-date">{{dateFormat(order.date, 'DD/MM/YYYY')}}</span>
+                  </td>
+
+                  <td [attr.data-label]="'DATE_FROM' | translate">
+                    <span class="cell-date">{{dateFormat(order.dateFrom, 'HH:mm:ss')}}</span>
+                  </td>
+
+                  <td [attr.data-label]="'DATE_TO' | translate">
+                    <span class="cell-date">{{dateFormat(order.dateTo, 'HH:mm:ss')}}</span>
+                  </td>
+
+                  <td [attr.data-label]="'UPDATED' | translate">
+                    {{dateFormat(order.updated, 'DD/MM/YYYY HH:mm:ss')}}
+                  </td>
+
+                  <td [attr.data-label]="'STATUS' | translate">
+                    <app-status-badge entity="order" [status]="order.status" [label]="mapStatus(order.status, statuses)"></app-status-badge>
+                  </td>
+
+                  <td class="center-text" style="white-space: nowrap">
+                    <button
+                      [disabled]="!(hasPermission(constants.PERMISSION_ADMIN, user.role.permissions) || hasPermission(constants.PERMISSION_HISTORY_ORDERS_VIEW, user.role.permissions))"
+                      class="btn" style="margin-bottom: 0px;margin-right: 0px" matTooltip="{{'VIEW' | translate}}" [attr.aria-label]="'VIEW' | translate"
+                      (click)="view(order.id)"><i class="far fa-eye" aria-hidden="true"></i></button>
+                    <button [disabled]="!order.historified
+                                        || !(hasPermission(constants.PERMISSION_ADMIN, user.role.permissions)
+                                        || hasPermission(constants.PERMISSION_HISTORY_ORDERS_UNHISTORY, user.role.permissions))"
+                            class="btn" style="margin-bottom: 0px;margin-right: 0px"
+                            matTooltip="{{'DEHISTORY' | translate}}" [attr.aria-label]="'DEHISTORY' | translate" (click)="beforeDehistorize(order.id, order.fid)"><i
+                      class="fas fa-outdent" aria-hidden="true"></i></button>
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </ng-container>
+
+          <ng-container *ngIf="!loading && dataSource.filteredData.length === 0">
+            <p>{{'NODATA' | translate}}</p>
+          </ng-container>
+
+          <ng-container *ngIf="loading">
+            <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

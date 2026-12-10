@@ -1,0 +1,44 @@
+<div class="cisvia-login">
+  <aside class="login-brand" aria-hidden="true">
+    <img src="assets/img/cisvia-logo-white.svg" alt="" width="180">
+    <div class="login-brand-message">
+      <span class="login-eyebrow">{{'LOGIN_BRAND_FOOTER' | translate}}</span>
+      <h2>{{'LOGIN_BRAND_TITLE' | translate}}</h2>
+      <p>{{'LOGIN_BRAND_DESCRIPTION' | translate}}</p>
+    </div>
+    <div class="login-features"><span><i class="fas fa-route" aria-hidden="true"></i>{{'SCHEDULER' | translate}}</span><span><i class="fas fa-truck" aria-hidden="true"></i>{{'CHARGE_ORDERS' | translate}}</span></div>
+  </aside>
+  <main class="login-main">
+    <section class="login-card">
+      <img class="login-logo" src="assets/img/cisvia-logo-black.svg" alt="Cisvia" width="150">
+      <h1>{{'LOGIN_WELCOME' | translate}}</h1>
+      <p class="login-intro">{{'LOGIN_INSTRUCTIONS' | translate}}</p>
+      <form [formGroup]="loginUser" (ngSubmit)="submitLogin()" novalidate>
+        <div class="form-group">
+          <label for="login-username">{{'USERNAME' | translate}}</label>
+          <input id="login-username" type="text" class="form-control" formControlName="username"
+                 autocomplete="username" [placeholder]="'USERNAME' | translate"
+                 [ngClass]="{'parsley-error': errors.username.error}"
+                 [attr.aria-invalid]="errors.username.error" aria-describedby="username-error">
+          <span id="username-error" class="help-error-block" *ngIf="errors.username.error">{{'FIELD_REQUIRED' | translate}}</span>
+        </div>
+        <div class="form-group">
+          <label for="login-password">{{'PASSWORD' | translate}}</label>
+          <div class="login-password-field"><input id="login-password" [type]="showPassword ? 'text' : 'password'" class="form-control" formControlName="password"
+                 autocomplete="current-password" [placeholder]="'PASSWORD' | translate"
+                 [ngClass]="{'parsley-error': errors.password.error}"
+                 [attr.aria-invalid]="errors.password.error" aria-describedby="password-error">
+            <button type="button" (click)="showPassword = !showPassword" [attr.aria-label]="(showPassword ? 'HIDE_PASSWORD' : 'SHOW_PASSWORD') | translate"><i [class]="showPassword ? 'far fa-eye-slash' : 'far fa-eye'" aria-hidden="true"></i></button></div>
+          <span id="password-error" class="help-error-block" *ngIf="errors.password.error">{{'FIELD_REQUIRED' | translate}}</span>
+        </div>
+        <server-exception [error]="serverError" *ngIf="serverError"></server-exception>
+        <button type="submit" class="btn btn-primary login-submit">{{'SIGN_IN' | translate}}</button>
+      </form>
+      <section *ngIf="demoEnabled" class="demo-login">
+        <button type="button" class="btn btn-default login-submit" [disabled]="demoLoading" (click)="enterDemo()">{{(demoLoading ? 'DEMO_ENTERING' : 'DEMO_ENTER') | translate}}</button>
+        <p>{{'DEMO_LOGIN_HELP' | translate}}</p>
+      </section>
+      <p class="login-copyright">© {{year}} Cisvia · {{'ALL_RIGHTS_RESERVED' | translate}}</p>
+    </section>
+  </main>
+</div>
