@@ -15,7 +15,7 @@ COPY --from=build --chown=cisvia:cisvia /dist/cisvia-server-*/ ./
 COPY LICENSE THIRD_PARTY.md /usr/share/doc/cisvia/
 COPY deploy/licenses/ /usr/share/doc/cisvia/licenses/
 COPY inventory/server.json /usr/share/doc/cisvia/
-RUN chmod +x bin/cisvia-server && cd lib && sha256sum *.jar > /usr/share/doc/cisvia/jars.sha256
+RUN install -d -m 0750 -o cisvia -g cisvia /app/logs && chmod +x bin/cisvia-server && cd lib && sha256sum *.jar > /usr/share/doc/cisvia/jars.sha256
 USER cisvia
 EXPOSE 9000
 ENTRYPOINT ["bin/cisvia-server","-Dhttp.address=0.0.0.0","-Dpidfile.path=/dev/null"]
